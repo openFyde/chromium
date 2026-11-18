@@ -38,6 +38,16 @@ void DisplayConfigurationObserver::OnDidApplyDisplayChanges() {
 
 void DisplayConfigurationObserver::OnDisplayTabletStateChanged(
     display::TabletState state) {
+  // Mirror mode is forced below because a convertible entering tablet mode
+  // starts rotating with its accelerometer. When tablet mode is forced through
+  // the command line or the FydeOS tablet/laptop switch, it is a permanent UI
+  // mode instead of a physical posture, and the device would come up mirrored
+  // on every boot. Leave the display configuration to the user in that case.
+  if (switches::IsTabletModeForcedByCommandLine() ||
+      Shell::Get()->tablet_mode_controller()->IsInFydeForceOnMode()) {
+    return;
+  }
+
   switch (state) {
     case display::TabletState::kEnteringTabletMode:
     case display::TabletState::kExitingTabletMode:
@@ -73,11 +83,16 @@ void DisplayConfigurationObserver::StartMirrorMode() {
 }
 
 void DisplayConfigurationObserver::EndMirrorMode() {
-  if (!was_in_mirror_mode_) {
-    Shell::Get()->display_manager()->SetMirrorMode(display::MirrorMode::kOff,
-                                                   std::nullopt);
-  }
   display::DisplayManager* display_manager = Shell::Get()->display_manager();
+  // If StartMirrorMode() never ran (mirror mode was not forced on entering
+  // tablet mode), there is nothing to unwind, and |was_in_mirror_mode_| is
+  // stale: acting on it would turn off a mirror mode the user chose manually.
+  if (!display_manager->layout_store()->forced_mirror_mode_for_tablet()) {
+    return;
+  }
+  if (!was_in_mirror_mode_) {
+    display_manager->SetMirrorMode(display::MirrorMode::kOff, std::nullopt);
+  }
   display_manager->layout_store()->set_forced_mirror_mode_for_tablet(false);
 }
 

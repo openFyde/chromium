@@ -170,13 +170,14 @@ void TouchCalibratorController::StartNativeTouchscreenMappingExperience(
 void TouchCalibratorController::CalibrateNextDisplay() {
   CHECK(state_ == CalibrationState::kNativeCalibrationTouchscreenMapping);
 
-  // Find the next external display to calibrate that we did not already handle.
+  // Find the next display to map that we did not already handle. The internal
+  // display is included: its panel may be driven by a touch device that the
+  // association heuristics gave to another display.
   const auto& active_displays =
       Shell::Get()->display_manager()->active_display_list();
   const display::Display* next_display_to_map = nullptr;
   for (const auto& display : active_displays) {
-    if (display.IsInternal() ||
-        already_mapped_display_ids_.contains(display.id())) {
+    if (already_mapped_display_ids_.contains(display.id())) {
       continue;
     }
 
@@ -311,8 +312,11 @@ void TouchCalibratorController::OnTouchEvent(ui::TouchEvent* touch) {
   last_touch_timestamp_ = base::Time::Now();
 
   // If the touch event originated from a touch device that is associated with
-  // the internal display, then ignore it.
-  if (internal_touch_device_ids_.count(touch->source_device_id())) {
+  // the internal display, then ignore it. The mapping experience is the only
+  // way to correct a device that is typed internal but is not, so it has to
+  // accept these taps.
+  if (state_ != CalibrationState::kNativeCalibrationTouchscreenMapping &&
+      internal_touch_device_ids_.count(touch->source_device_id())) {
     return;
   }
 

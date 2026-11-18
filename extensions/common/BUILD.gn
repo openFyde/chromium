@@ -602,6 +602,7 @@ static_library("common") {
     "//ui/gfx/ipc",
     "//ui/gfx/ipc/geometry",
     "//url",
+    "//fydeos/switches",
   ]
 
   if (is_chromeos) {

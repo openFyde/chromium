@@ -23,6 +23,13 @@
 #include "extensions/common/extension.h"
 #include "extensions/common/image_util.h"
 #include "extensions/common/manifest_handlers/app_display_info.h"
+#include "fydeos/switches/services/services_constants.h"
+#include "fydeos/prefs/fydeos_pref_names.h"
+
+#if BUILDFLAG(IS_CHROMEOS)
+#include "chromeos/ash/components/browser_context_helper/annotated_account_id.h"
+#include "components/account_id/account_id.h"
+#endif
 
 static_assert(BUILDFLAG(ENABLE_EXTENSIONS_CORE));
 
@@ -30,9 +37,34 @@ namespace extensions {
 
 namespace {
 
+#if BUILDFLAG(IS_CHROMEOS)
+// ---***FYDEOS BEGIN***---
+bool IsGoogleAccountProfile(Profile* profile) {
+  // Sign-in and lock screen profiles carry no account annotation.
+  const AccountId* account_id =
+      ash::AnnotatedAccountId::Get(profile->GetOriginalProfile());
+  return account_id && account_id->GetAccountType() == AccountType::GOOGLE;
+}
+// ---***FYDEOS END***---
+#endif
+
 bool IsBlockedByPolicy(const Extension* app, content::BrowserContext* context) {
   Profile* profile = Profile::FromBrowserContext(context);
   DCHECK(profile);
+  // ---***FYDEOS BEGIN***---
+  if (app->id() == fydeos::constants::kFydeOSStoreAppId &&
+      profile->GetPrefs()->GetBoolean(
+        fydeos::prefs::kPrefHideFydeOSStoreIcon)) {
+    return true;
+  }
+
+#if BUILDFLAG(IS_CHROMEOS)
+  if (app->id() == extensions::kWebStoreAppId &&
+      !IsGoogleAccountProfile(profile)) {
+    return true;
+  }
+#endif
+  // ---***FYDEOS END***---
 
   return app->id() == extensions::kWebStoreAppId &&
          profile->GetPrefs()->GetBoolean(

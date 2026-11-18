@@ -61,6 +61,18 @@ class COMPONENT_EXPORT(ASH_DBUS_IMAGE_BURNER) ImageBurnerClient
                          const std::string& to_path,
                          ErrorCallback error_callback) = 0;
 
+  // Asks the daemon to stop the burn started by BurnImage(). The burn stops at
+  // its next block boundary and reports the outcome through the usual
+  // burn_finished handler with success=false, so that handler firing is what
+  // tells the caller the device is no longer being written. |error_callback|
+  // runs if the D-Bus call itself fails, which includes the case where no burn
+  // was in progress. The target device is left partially written: blocks
+  // already flushed cannot be recalled.
+  //
+  // Requires the FydeOS image-burner CancelBurn method
+  // (fydeos/overlays/.../chromeos-imageburner/files/image-burner-cancel-burn.patch).
+  virtual void CancelBurn(ErrorCallback error_callback) = 0;
+
   // Sets callbacks as event handlers.
   // |burn_finished_handler| is called when burn_finished signal is received.
   // |burn_progress_update_handler| is called when burn_progress_update signal

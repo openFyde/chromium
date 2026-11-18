@@ -11,6 +11,7 @@ import {vmTypeToIconName} from '../common/js/icon_util.js';
 import {recordEnum, recordUserAction} from '../common/js/metrics.js';
 import {str, strf} from '../common/js/translations.js';
 import {RootTypesForUMA, VolumeType} from '../common/js/volume_manager_types.js';
+import {RootType} from '../common/js/volume_manager_types.js';
 import {ICON_TYPES} from '../foreground/js/constants.js';
 import type {DirectoryModel} from '../foreground/js/directory_model.js';
 import type {Command} from '../foreground/js/ui/command.js';
@@ -21,7 +22,7 @@ import {changeDirectory} from '../state/ducks/current_directory.js';
 import {refreshNavigationRoots} from '../state/ducks/navigation.js';
 import {clearSearch} from '../state/ducks/search.js';
 import {driveRootEntryListKey} from '../state/ducks/volumes.js';
-import {type AndroidApp, type CurrentDirectory, type FileData, type FileKey, type NavigationKey, type NavigationRoot, NavigationType, PropStatus, SearchLocation, type State} from '../state/state.js';
+import {type AndroidApp, type CurrentDirectory, EntryType, type FileData, type FileKey, type NavigationKey, type NavigationRoot, NavigationType, PropStatus, SearchLocation, type State} from '../state/state.js';
 import {getFileData, getStore, getVolume, type Store} from '../state/store.js';
 import {type TreeSelectedChangedEvent, XfTree} from '../widgets/xf_tree.js';
 import {type TreeItemCollapsedEvent, type TreeItemExpandedEvent, XfTreeItem} from '../widgets/xf_tree_item.js';
@@ -128,6 +129,12 @@ export class DirectoryTreeContainer {
   private uiEntries_: State['uiEntries']|null = null;
   /** Android apps data from the store. */
   private androidApps_: State['androidApps']|null = null;
+  /**
+   * Set when a dual-boot mount is initiated by clicking a sidebar item.
+   * Prevents selection override during the transition between mount and
+   * auto-navigation. Stores the dual-boot navigation key that was clicked.
+   */
+  private pendingDualBootMountKey_: string|null = null;
 
   constructor(container: HTMLElement, private directoryModel_: DirectoryModel) {
     this.tree.id = 'directory-tree';
@@ -175,10 +182,24 @@ export class DirectoryTreeContainer {
       // the tree is different from that, select the corresponding navigation
       // item.
       const selectedItemKey = this.tree.selectedItem?.dataset['navigationKey'];
-      if (currentDirectory?.key &&
+      const keysMismatch = currentDirectory?.key &&
           currentDirectory.status === PropStatus.SUCCESS &&
-          currentDirectory.key !== selectedItemKey) {
-        await this.selectCurrentDirectoryItem_(currentDirectory);
+          currentDirectory.key !== selectedItemKey;
+      const dualBootMatch = keysMismatch &&
+          this.isDualBootKeyMatchingCurrentDir_(
+              selectedItemKey, currentDirectory!.key);
+      // If a dual-boot mount is pending, check if it completed (the
+      // selected dual-boot item now matches the current directory).
+      if (this.pendingDualBootMountKey_ && dualBootMatch &&
+          selectedItemKey === this.pendingDualBootMountKey_) {
+        this.pendingDualBootMountKey_ = null;
+      }
+      // Skip selection override if a dual-boot mount is pending and the
+      // selected item is the one being mounted.
+      const skipForPendingMount = this.pendingDualBootMountKey_ &&
+          selectedItemKey === this.pendingDualBootMountKey_;
+      if (keysMismatch && !dualBootMatch && !skipForPendingMount) {
+        await this.selectCurrentDirectoryItem_(currentDirectory!);
       }
     }
 
@@ -370,9 +391,15 @@ export class DirectoryTreeContainer {
     this.setItemIcon_(element, fileData, navigationRoot);
     element.disabled = fileData.disabled;
 
-    // Add eject button for ejectable item.
+    // Add or remove eject button based on ejectable state.
     if (fileData.isEjectable) {
-      this.setupEjectButton_(element, fileData.label);
+      this.setupEjectButton_(element, fileData.label, fileData);
+    } else {
+      const ejectButton =
+          element.querySelector<CrButtonElement>('[slot=trailingIcon]');
+      if (ejectButton && ejectButton.classList.contains('root-eject')) {
+        ejectButton.remove();
+      }
     }
 
     // Handle navigation item's children.
@@ -527,7 +554,8 @@ export class DirectoryTreeContainer {
   }
 
   /** Append an eject button as the trailing slot of the navigation item. */
-  private setupEjectButton_(element: XfTreeItem, label: string) {
+  private setupEjectButton_(
+      element: XfTreeItem, label: string, fileData?: FileData|null) {
     let ejectButton =
         element.querySelector<CrButtonElement>('[slot=trailingIcon]')!;
     if (!ejectButton) {
@@ -546,6 +574,21 @@ export class DirectoryTreeContainer {
       });
       ejectButton.addEventListener('click', (event) => {
         event.stopPropagation();
+        // For dual-boot disks, unmount via volumeId directly.
+        if (fileData?.type === EntryType.DUAL_BOOT_DISK) {
+          const disk = getStore().getState()
+                           .dualBootDisks[fileData.fullPath];
+          if (disk?.volumeId) {
+            chrome.fileManagerPrivate.removeMount(disk.volumeId, () => {
+              if (chrome.runtime.lastError) {
+                console.error(
+                    'Failed to unmount dual-boot disk:',
+                    chrome.runtime.lastError.message);
+              }
+            });
+          }
+          return;
+        }
         const command = document.querySelector<Command>('command#unmount')!;
         // Ensure 'canExecute' state of the command is properly setup for the
         // root before executing it.
@@ -763,7 +806,8 @@ export class DirectoryTreeContainer {
     // When the navigation item selection changed from the store (e.g. triggered
     // by other parts of the UI), we don't want to activate the directory again
     // because it's already activated.
-    if (this.isCurrentDirectoryActive_(navigationKey)) {
+    const isActive = this.isCurrentDirectoryActive_(navigationKey);
+    if (isActive) {
       // An unselected current directory item can be selected by:
       //  1. either change search location back from others to THIS_FOLDER.
       //  2. or users manually click the unselected current directory item to
@@ -907,11 +951,45 @@ export class DirectoryTreeContainer {
       return;
     }
 
+    // Handle dual-boot disk items.
+    if (fileData?.type === EntryType.DUAL_BOOT_DISK) {
+      const sysDevicePath = fileData.fullPath;
+      const dualBootKey = 'dual-boot://' + sysDevicePath;
+      const dualBootDisk =
+          getStore().getState().dualBootDisks[sysDevicePath];
+      if (dualBootDisk?.volumeId) {
+        // Already mounted — navigate to the volume's root directory.
+        const volume = getStore().getState().volumes[dualBootDisk.volumeId];
+        if (volume?.rootKey) {
+          this.pendingDualBootMountKey_ = dualBootKey;
+          this.store_.dispatch(changeDirectory({toKey: volume.rootKey}));
+        }
+      } else {
+        // Not mounted — mount it. Set pending flag to prevent selection
+        // override during mount transition.
+        this.pendingDualBootMountKey_ = dualBootKey;
+        chrome.fileManagerPrivate.mountDualBootDisk(sysDevicePath, () => {
+          if (chrome.runtime.lastError) {
+            console.error(
+                'Failed to mount dual-boot disk partition:', sysDevicePath,
+                chrome.runtime.lastError.message);
+          }
+        });
+      }
+      return;
+    }
+
     if (!fileData) {
       return;
     }
 
     const fileKey = fileData.key;
+
+    if (fileData.rootType === RootType.FYDEDROP) {
+      this.directoryModel_.dispatchEvent(new CustomEvent('fydedrop-started'));
+    } else {
+      this.directoryModel_.dispatchEvent(new CustomEvent('fydedrop-stopped'));
+    }
 
     const navigationRootData = isRoot ?
         this.navigationRoots_.find(
@@ -1126,14 +1204,39 @@ export class DirectoryTreeContainer {
    */
   private isCurrentDirectoryActive_(navigationKey: NavigationKey) {
     const {currentDirectory} = this.store_.getState();
-    return currentDirectory?.key === navigationKey &&
-        currentDirectory.status === PropStatus.SUCCESS;
+    if (!currentDirectory || currentDirectory.status !== PropStatus.SUCCESS) {
+      return false;
+    }
+    if (currentDirectory.key === navigationKey) {
+      return true;
+    }
+    // For dual-boot items, check if the mounted volume's rootKey matches.
+    return this.isDualBootKeyMatchingCurrentDir_(
+        navigationKey, currentDirectory.key);
   }
 
   private async selectCurrentDirectoryItem_(currentDirectory: CurrentDirectory):
       Promise<void> {
     const currentDirectoryKey = currentDirectory.key;
-    const navigationData = this.getNavigationDataFromKey_(currentDirectoryKey);
+    let navigationData = this.getNavigationDataFromKey_(currentDirectoryKey);
+    // If not found directly, check if the current directory belongs to a
+    // mounted dual-boot disk volume — select that dual-boot sidebar item.
+    if (!navigationData) {
+      const state = this.store_.getState();
+      for (const [devPath, disk] of Object.entries(state.dualBootDisks)) {
+        if (disk.volumeId) {
+          const dualBootKey = 'dual-boot://' + devPath;
+          const candidate = this.getNavigationDataFromKey_(dualBootKey);
+          if (candidate) {
+            const vol = state.volumes[disk.volumeId];
+            if (vol?.rootKey === currentDirectoryKey) {
+              navigationData = candidate;
+              break;
+            }
+          }
+        }
+      }
+    }
     if (navigationData) {
       const element = navigationData.element;
       if (element && !element.selected) {
@@ -1175,6 +1278,36 @@ export class DirectoryTreeContainer {
     const pathKeys =
         currentDirectory.pathComponents.map(pathComponent => pathComponent.key);
     this.store_.dispatch(traverseAndExpandPathEntries(pathKeys));
+  }
+
+  /**
+   * Check if a dual-boot sidebar key corresponds to the current directory.
+   * This prevents flickering when the selected sidebar item is a dual-boot
+   * entry whose mounted volume matches the current directory.
+   */
+  /**
+   * Returns the volume rootKey for a dual-boot navigation key, or undefined.
+   */
+  private getDualBootVolumeRootKey_(navigationKey: string): string|undefined {
+    if (!navigationKey.startsWith('dual-boot://')) {
+      return undefined;
+    }
+    const devPath = navigationKey.substring('dual-boot://'.length);
+    const state = this.store_.getState();
+    const disk = state.dualBootDisks[devPath];
+    if (!disk?.volumeId) {
+      return undefined;
+    }
+    return state.volumes[disk.volumeId]?.rootKey;
+  }
+
+  private isDualBootKeyMatchingCurrentDir_(
+      selectedKey: string|undefined, currentDirKey: string): boolean {
+    if (!selectedKey) {
+      return false;
+    }
+    const rootKey = this.getDualBootVolumeRootKey_(selectedKey);
+    return !!rootKey && rootKey === currentDirKey;
   }
 
   /**

@@ -1249,8 +1249,11 @@ class DiskMountManagerImpl : public DiskMountManager,
       if (IsPendingPartitioningDisk(disk.device_path())) {
         continue;
       }
-      disk.is_auto_mountable() ? observer.OnAutoMountableDiskEvent(event, disk)
-                               : observer.OnBootDeviceDiskEvent(event, disk);
+      if (disk.is_auto_mountable() || disk.is_dual_boot_host_disk()) {
+        observer.OnAutoMountableDiskEvent(event, disk);
+      } else {
+        observer.OnBootDeviceDiskEvent(event, disk);
+      }
     }
   }
 

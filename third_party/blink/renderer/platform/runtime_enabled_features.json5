@@ -1386,6 +1386,7 @@
       name: "ControlledFrame",
       public: true,
       status: "stable",
+      base_feature_status: "enabled",
     },
     {
       // Enable support for requesting SecurityInfo in WebRequest API
@@ -6502,7 +6503,11 @@
     {
       // https://chromestatus.com/feature/5183481574850560
       name: "WebAppInstallation",
-      status: {"Android": "", "default": "test"},
+      // FydeOS: expose navigator.install() to web pages on ChromeOS so the
+      // FydeOS store can install/launch its tool PWAs (GApps, Installer) on
+      // demand instead of preinstalling them. Other platforms keep upstream's
+      // test-only default.
+      status: {"Android": "", "ChromeOS": "stable", "default": "test"},
       origin_trial_feature_name: "WebAppInstallation",
       origin_trial_os: ["win", "mac", "linux", "chromeos"],
       public: true,

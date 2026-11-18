@@ -34,6 +34,7 @@ class MODULES_EXPORT ScreenDetailed final : public Screen {
   bool isInternal() const;
   float devicePixelRatio() const;
   String label() const;
+  String displayId() const;
   float hdrHeadroom() const;
 
   // Fired when the hdrHeadroom attribute changes.

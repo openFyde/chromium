@@ -56,6 +56,8 @@ static_library("signaling") {
     "signaling_tracker.h",
     "xmpp_constants.cc",
     "xmpp_constants.h",
+    "delegating_signal_strategy.cc",
+    "delegating_signal_strategy.h",
   ]
 
   configs += [

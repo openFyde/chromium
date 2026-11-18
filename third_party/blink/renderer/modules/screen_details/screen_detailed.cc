@@ -46,6 +46,10 @@ bool ScreenDetailed::AreWebExposedScreenDetailedPropertiesEqual(
   if (prev.label != current.label)
     return false;
 
+  // displayId()
+  if (prev.edid_display_id != current.edid_display_id)
+    return false;
+
   if (RuntimeEnabledFeatures::CanvasHDREnabled()) {
     // highDynamicRangeHeadroom()
     if (prev.display_color_spaces.GetHDRMaxLuminanceRelative() !=
@@ -135,6 +139,12 @@ String ScreenDetailed::label() const {
   if (!DomWindow())
     return String();
   return String::FromUtf8(GetScreenInfo().label);
+}
+
+String ScreenDetailed::displayId() const {
+  if (!DomWindow())
+    return String();
+  return String::Number(GetScreenInfo().edid_display_id);
 }
 
 float ScreenDetailed::hdrHeadroom() const {

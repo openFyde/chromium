@@ -216,7 +216,11 @@ void It2MeHost::SendReconnectSessionMessage() const {
       reconnect_params_->support_id);
   SignalingAddress signaling_address(reconnect_params_->client_ftl_address);
 
-  signal_strategy_->SendFtlMessage(signaling_address, std::move(crd_message));
+  // Reconnections are only allowed for Chrome OS enterprise sessions, which
+  // always use FTL signaling, so the cast is safe (FydeOS delegated sessions
+  // never reach this path).
+  static_cast<FtlSignalStrategy*>(signal_strategy_.get())
+      ->SendFtlMessage(signaling_address, std::move(crd_message));
 }
 
 void It2MeHost::Connect(
@@ -944,6 +948,13 @@ void It2MeHost::ValidateConnectionDetails(
 
   // Show a confirmation dialog to the user to allow them to confirm/reject it.
   // If dialogs are suppressed, just call the callback directly.
+  // ---***FYDEOS BEGIN***---
+  std::string show_username;
+  if (base::EndsWith(client_username, "@fydeos",
+                     base::CompareCase::INSENSITIVE_ASCII)) {
+    client_username.erase(client_username.length() - 7);
+  }
+  // ---***FYDEOS END***---
   if (is_enterprise_session() &&
       chrome_os_enterprise_params_->suppress_user_dialogs) {
     base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(

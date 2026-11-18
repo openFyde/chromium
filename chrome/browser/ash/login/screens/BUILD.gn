@@ -58,10 +58,18 @@ static_library("screens") {
     "encryption_migration_screen.h",
     "error_screen.cc",
     "error_screen.h",
+    "eula_screen.cc",
+    "eula_screen.h",
     "family_link_notice_screen.cc",
     "family_link_notice_screen.h",
     "fingerprint_setup_screen.cc",
     "fingerprint_setup_screen.h",
+    "fyde_local_signin_screen.cc",
+    "fyde_local_signin_screen.h",
+    "fyde_vnc_setup_screen.cc",
+    "fyde_vnc_setup_screen.h",
+    "data_restore_screen.cc",
+    "data_restore_screen.h",
     "fjord_fw_update_screen.cc",
     "fjord_fw_update_screen.h",
     "fjord_image_download_screen.cc",
@@ -256,6 +264,7 @@ static_library("screens") {
     "//chrome/browser/ash/child_accounts",
     "//chrome/browser/ash/customization",
     "//chrome/browser/ash/device_sync",
+    "//chrome/browser/ash/fydeos/vnc",
     "//chrome/browser/ash/login",
     "//chrome/browser/ash/login/app_mode",
     "//chrome/browser/ash/login/demo_mode",
@@ -362,6 +371,8 @@ static_library("screens") {
     # of its headers and hence need some of its public_deps.
     # TODO(b/335294371): Replace with //c/b/a/policy.
     "//third_party/private_membership",
+    "//fydeos/switches/account/toggle:account_toggle",
+    "//fydeos/prefs",
   ]
 
   allow_circular_includes_from = [

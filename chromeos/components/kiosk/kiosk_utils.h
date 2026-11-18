@@ -19,6 +19,9 @@ extern bool IsWebKioskSession();
 // Returns true if a Isolated Web App (IWA) kiosk is currently running.
 extern bool IsIwaKioskSession();
 
+// Returns true if an ARCVM kiosk is currently running.
+extern bool IsArcvmKioskSession();
+
 }  // namespace chromeos
 
 #endif  // CHROMEOS_COMPONENTS_KIOSK_KIOSK_UTILS_H_

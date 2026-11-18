@@ -42,6 +42,7 @@
 #include "chrome/browser/ash/login/screens/family_link_notice_screen.h"
 #include "chrome/browser/ash/login/screens/fingerprint_setup_screen.h"
 #include "chrome/browser/ash/login/screens/fjord_image_selection_screen.h"
+#include "chrome/browser/ash/login/screens/fyde_vnc_setup_screen.h"
 #include "chrome/browser/ash/login/screens/gaia_info_screen.h"
 #include "chrome/browser/ash/login/screens/gaia_screen.h"
 #include "chrome/browser/ash/login/screens/gemini_intro_screen.h"
@@ -53,6 +54,7 @@
 #include "chrome/browser/ash/login/screens/marketing_opt_in_screen.h"
 #include "chrome/browser/ash/login/screens/multidevice_setup_screen.h"
 #include "chrome/browser/ash/login/screens/network_screen.h"
+#include "chrome/browser/ash/login/screens/eula_screen.h"
 #include "chrome/browser/ash/login/screens/offline_login_screen.h"
 #include "chrome/browser/ash/login/screens/online_authentication_screen.h"
 #include "chrome/browser/ash/login/screens/os_install_screen.h"
@@ -349,6 +351,7 @@ class WizardController : public OobeUI::Observer {
   void ShowWelcomeScreen();
   void ShowQuickStartScreen();
   void ShowNetworkScreen();
+  void ShowEulaScreen();
   void ShowEnrollmentScreen();
   void ShowDemoModeSetupScreen();
   void ShowDemoModePreferencesScreen();
@@ -376,6 +379,12 @@ class WizardController : public OobeUI::Observer {
   void ShowPinSetupScreenAsMainFactor();
   void ShowPinSetupScreenForRecovery();
   void ShowMarketingOptInScreen();
+  // ---***FYDEOS BEGIN***---
+  // Shows the end-of-OOBE VNC setup screen if it hasn't run yet, otherwise
+  // proceeds to the marketing-opt-in ("You are all set") screen. Used so the
+  // VNC prompt appears just before the final onboarding screen.
+  void ShowFydeVncSetupOrMarketingScreen();
+  // ---***FYDEOS END***---
   void ShowPackagedLicenseScreen();
   void ShowEduCoexistenceLoginScreen();
   void ShowParentalHandoffScreen();
@@ -439,6 +448,8 @@ class WizardController : public OobeUI::Observer {
   void OnWelcomeScreenExit(WelcomeScreen::Result result);
   void OnQuickStartScreenExit(QuickStartScreen::Result result);
   void OnNetworkScreenExit(NetworkScreen::Result result);
+  void OnEulaScreenExit(EulaScreen::Result result);
+  void OnEulaAccepted();
   void OnUpdateScreenExit(UpdateScreen::Result result);
   void OnUpdateCompleted();
   void OnAutoEnrollmentCheckScreenExit(
@@ -449,6 +460,8 @@ class WizardController : public OobeUI::Observer {
   void OnEnableDebuggingScreenExit();
   void OnDemoPreferencesScreenExit(DemoPreferencesScreen::Result result);
   void OnDemoSetupScreenExit(DemoSetupScreen::Result result);
+  void OnFydeLocalSigninScreenExit();
+  void OnFydeVncSetupScreenExit(FydeVncSetupScreen::Result result);
   void OnUserCreationScreenExit(UserCreationScreen::Result result);
   // Start of online authentication sub-group
   void OnGaiaScreenExit(GaiaScreen::Result result);
@@ -508,6 +521,9 @@ class WizardController : public OobeUI::Observer {
   void OnOfflineLoginScreenExit(OfflineLoginScreen::Result result);
   void OnOsInstallScreenExit();
   void OnOsTrialScreenExit(OsTrialScreen::Result result);
+
+  void OnDataRestoreScreenExit();
+
   void OnConsolidatedConsentScreenExit(
       ConsolidatedConsentScreen::Result result);
   void OnGuestTosScreenExit(GuestTosScreen::Result result);
@@ -702,6 +718,14 @@ class WizardController : public OobeUI::Observer {
 
   // Runs the dissidia program for image download during Fjord OOBE.
   std::unique_ptr<FjordImageDownloader> fjord_image_downloader_;
+
+  // ---***FYDEOS BEGIN***---
+  // Whether the end-of-OOBE VNC setup screen has run (shown or skipped)
+  // during this onboarding flow. Once set,
+  // ShowFydeVncSetupOrMarketingScreen() proceeds straight to the
+  // marketing-opt-in screen.
+  bool vnc_setup_prompt_finished_ = false;
+  // ---***FYDEOS END***---
 
   // Tests check result of timezone resolve.
   bool timezone_resolved_ = false;

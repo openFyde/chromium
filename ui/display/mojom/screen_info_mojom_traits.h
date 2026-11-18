@@ -75,6 +75,10 @@ struct COMPONENT_EXPORT(DISPLAY_SHARED_MOJOM_TRAITS)
     return r.display_id;
   }
 
+  static int64_t edid_display_id(const display::ScreenInfo& r) {
+    return r.edid_display_id;
+  }
+
   static bool Read(display::mojom::ScreenInfoDataView r,
                    display::ScreenInfo* out);
 };

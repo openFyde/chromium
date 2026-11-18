@@ -33,6 +33,11 @@
 #include "ui/base/l10n/l10n_util.h"
 #include "url/gurl.h"
 
+#if BUILDFLAG(IS_CHROMEOS)
+#include "chromeos/ash/components/browser_context_helper/annotated_account_id.h"
+#include "components/account_id/account_id.h"
+#endif
+
 namespace {
 
 const char kDisableTopSites[] = "disable-top-sites";
@@ -69,6 +74,14 @@ void InitializePrepopulatedPageList(
   PrefService* pref_service = profile->GetPrefs();
   bool hide_web_store_icon =
       pref_service->GetBoolean(policy::policy_prefs::kHideWebStoreIcon);
+#if BUILDFLAG(IS_CHROMEOS)
+  // ---***FYDEOS BEGIN***---
+  const AccountId* account_id =
+      ash::AnnotatedAccountId::Get(profile->GetOriginalProfile());
+  hide_web_store_icon |=
+      !account_id || account_id->GetAccountType() != AccountType::GOOGLE;
+  // ---***FYDEOS END***---
+#endif
 
   prepopulated_pages->reserve(std::size(kRawPrepopulatedPages));
   for (size_t i = 0; i < std::size(kRawPrepopulatedPages); ++i) {

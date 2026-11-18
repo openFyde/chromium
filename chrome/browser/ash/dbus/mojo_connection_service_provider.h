@@ -62,6 +62,10 @@ class MojoConnectionServiceProvider
       dbus::MethodCall* method_call,
       dbus::ExportedObject::ResponseSender response_sender);
 
+  void BootstrapMojoConnectionForFydeosVnc(
+      dbus::MethodCall* method_call,
+      dbus::ExportedObject::ResponseSender response_sender);
+
   void SendInvitation(mojo::PlatformChannel* platform_channel,
                       mojo::ScopedMessagePipeHandle* pipe);
 

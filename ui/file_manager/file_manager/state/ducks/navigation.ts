@@ -7,9 +7,11 @@ import type {EntryList, FilesAppEntry, VolumeEntry} from '../../common/js/files_
 import {isSkyvaultV2Enabled} from '../../common/js/flags.js';
 import {VolumeType} from '../../common/js/volume_manager_types.js';
 import {Slice} from '../../lib/base_store.js';
-import {type AndroidApp, DialogType, type NavigationKey, type NavigationRoot, NavigationSection, NavigationType, type State, type Volume} from '../../state/state.js';
+import {type AndroidApp, DialogType, type DualBootDisk, type NavigationKey, type NavigationRoot, NavigationSection, NavigationType, type State, type Volume} from '../../state/state.js';
+import {dualBootDiskKey} from './dual_boot_disks.js';
 import {getMyFiles} from '../ducks/all_entries.js';
 import {driveRootEntryListKey, oneDriveFakeRootKey, recentRootKey, trashRootKey} from '../ducks/volumes.js';
+import {fydeDropRootKey} from '../ducks/volumes.js';
 import {getEntry} from '../store.js';
 
 /**
@@ -78,6 +80,28 @@ function refreshNavigationRootsReducer(currentState: State): State {
   const roots: NavigationRoot[] = [];
   /** Set to avoid adding the same entry multiple times. */
   const processedEntryKeys = new Set<NavigationKey>();
+
+  const shouldShowFydeDrop = window.fileManager.dialogType === DialogType.FULL_PAGE;
+  if (shouldShowFydeDrop) {
+    // only show fydedrop when opening files app as a standalone app.
+    const fydeDropRoot = previousRoots.find(root => root.key === fydeDropRootKey);
+    if (fydeDropRoot) {
+      roots.push(fydeDropRoot);
+      processedEntryKeys.add(fydeDropRootKey);
+    } else {
+      const fydeDropEntry =
+          getEntry(currentState, fydeDropRootKey) as FilesAppEntry | null;
+      if (fydeDropEntry) {
+        roots.push({
+          key: fydeDropRootKey,
+          section: NavigationSection.TOP,
+          separator: false,
+          type: NavigationType.FYDEDROP,
+        });
+        processedEntryKeys.add(fydeDropRootKey);
+      }
+    }
+  }
 
   // Add the Recent view root.
   const recentRoot = previousRoots.find(root => root.key === recentRootKey);
@@ -195,6 +219,15 @@ function refreshNavigationRootsReducer(currentState: State): State {
     return volumesOrder[volume.volumeType] ?? 999;
   }
 
+  // Collect volumeIds of mounted dual-boot disks so we can hide them from
+  // the regular REMOVABLE section (they appear in DUAL_BOOT instead).
+  const dualBootVolumeIds = new Set<string>();
+  for (const disk of Object.values(currentState.dualBootDisks)) {
+    if ((disk as DualBootDisk).volumeId) {
+      dualBootVolumeIds.add((disk as DualBootDisk).volumeId!);
+    }
+  }
+
   const volumes = filteredVolumes
                       .filter((v) => {
                         return (
@@ -204,7 +237,9 @@ function refreshNavigationRootsReducer(currentState: State): State {
                             // MediaView volumeType isn't displayed.
                             !(v.volumeType === VolumeType.DOWNLOADS ||
                               v.volumeType === VolumeType.DRIVE ||
-                              v.volumeType === VolumeType.MEDIA_VIEW));
+                              v.volumeType === VolumeType.MEDIA_VIEW) &&
+                            // Hide volumes that are mounted dual-boot disks.
+                            !dualBootVolumeIds.has(v.volumeId));
                       })
                       .sort((v1, v2) => {
                         const v1Order = getVolumeOrder(v1);
@@ -274,6 +309,23 @@ function refreshNavigationRootsReducer(currentState: State): State {
       type: NavigationType.TRASH,
     });
     processedEntryKeys.add(trashRootKey);
+  }
+
+  // Dual-boot host disk partitions (unmounted Windows/data partitions on the
+  // NVMe drive in FydeOS dual-boot mode). Only show in standalone Files app.
+  const dualBootDisksAll =
+      Object.values(currentState.dualBootDisks as Record<string, DualBootDisk>);
+  if (dialogType === DialogType.FULL_PAGE) {
+    dualBootDisksAll.forEach((disk, index) => {
+      const key = dualBootDiskKey(disk.devicePath);
+      roots.push({
+        key,
+        section: NavigationSection.DUAL_BOOT,
+        separator: index === 0,
+        type: NavigationType.DUAL_BOOT_DISK,
+      });
+      processedEntryKeys.add(key);
+    });
   }
 
   return {

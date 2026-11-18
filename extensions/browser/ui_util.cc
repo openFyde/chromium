@@ -13,6 +13,7 @@
 #include "build/build_config.h"
 #include "extensions/common/extension.h"
 #include "extensions/common/switches.h"
+#include "fydeos/constants/fydeos_constants.h"
 #include "ui/gfx/text_constants.h"
 #include "ui/gfx/text_elider.h"
 
@@ -87,6 +88,9 @@ bool ShouldDisplayInExtensionSettings(Manifest::Type type,
 }
 
 bool ShouldDisplayInExtensionSettings(const Extension& extension) {
+  if (fydeos::constants::ShouldHideExtensionById(extension.id())) {
+    return false;
+  }
   return ShouldDisplayInExtensionSettings(extension.GetType(),
                                           extension.location());
 }

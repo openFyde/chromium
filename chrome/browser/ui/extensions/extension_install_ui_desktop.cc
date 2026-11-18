@@ -112,11 +112,11 @@ void ExtensionInstallUIDesktop::OnInstallSuccess(
   // Extensions aren't enabled by default in incognito so we confirm
   // the install in a normal window.
   Profile* current_profile = profile()->GetOriginalProfile();
-  BrowserWindowInterface* browser_window =
-      FindOrCreateVisibleBrowser(current_profile);
-  CHECK(browser_window);
 
   if (!extension->is_app()) {
+    BrowserWindowInterface* browser_window =
+        FindOrCreateVisibleBrowser(current_profile);
+    CHECK(browser_window);
     SkBitmap icon_to_use = icon ? *icon : SkBitmap();
     extensions::TriggerPostInstallDialog(
         profile(), extension, icon_to_use,

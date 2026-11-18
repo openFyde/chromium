@@ -423,6 +423,10 @@ bool ShouldShowAccessibilityButtonOnMarketingOptInForTesting();
 // Returns true if the device is of tablet form factor.
 COMPONENT_EXPORT(ASH_CONSTANTS) bool IsTabletFormFactor();
 
+// Returns true if the UI is locked in tablet mode by |kAshUiMode|, i.e. the
+// device is permanently in tablet mode regardless of its physical posture.
+COMPONENT_EXPORT(ASH_CONSTANTS) bool IsTabletModeForcedByCommandLine();
+
 // Returns true if GAIA services has been disabled.
 COMPONENT_EXPORT(ASH_CONSTANTS) bool IsGaiaServicesDisabled();
 

@@ -13,6 +13,7 @@
 #include "components/policy/core/common/policy_pref_names.h"
 #include "components/policy/policy_constants.h"
 #include "components/prefs/pref_registry_simple.h"
+#include "fydeos/prefs/fydeos_pref_names.h"
 
 static_assert(BUILDFLAG(IS_CHROMEOS));
 
@@ -44,6 +45,13 @@ const char kGoogleMapsFeature[] = "google_maps";
 const char kCalculatorFeature[] = "calculator";
 const char kTextEditorFeature[] = "text_editor";
 const char kVidsFeature[] = "vids";
+const char kFydeAssistantFeature[] = "fydeos_ai";
+const char kFydeRemoteDesktopFeature[] = "fydeos_rdp";
+const char kFydeNotesFeature[] = "fydeos_notes";
+const char kFydeStoreFeature[] = "fydeos_store";
+const char kFydeCommunityFeature[] = "fydeos_community";
+const char kFydeWriterFeature[] = "fydeos_writer";
+const char kFydeImagerFeature[] = "fydeos_imager";
 
 const char kSystemFeaturesDisableListHistogram[] =
     "Enterprise.SystemFeaturesDisableList";
@@ -96,6 +104,9 @@ void SystemFeaturesDisableListPolicyHandler::ApplyList(
   bool os_settings_disabled =
       enums_list.contains(static_cast<int>(SystemFeature::kOsSettings));
   prefs->SetBoolean(ash::prefs::kOsSettingsEnabled, !os_settings_disabled);
+  if (enums_list.contains(static_cast<int>(SystemFeature::kFydeAssistant))) {
+    prefs->SetBoolean(fydeos::prefs::kFydeAssistantEnabled, false);
+  }
   prefs->SetValue(policy_prefs::kSystemFeaturesDisableList,
                   base::Value(std::move(enums_list)));
 }
@@ -179,6 +190,27 @@ SystemFeature SystemFeaturesDisableListPolicyHandler::ConvertToEnum(
   }
   if (system_feature == kVidsFeature) {
     return SystemFeature::kVids;
+  }
+  if (system_feature == kFydeAssistantFeature) {
+    return SystemFeature::kFydeAssistant;
+  }
+  if (system_feature == kFydeRemoteDesktopFeature) {
+    return SystemFeature::kFydeRemoteDesktop;
+  }
+  if (system_feature == kFydeNotesFeature) {
+    return SystemFeature::kFydeNotes;
+  }
+  if (system_feature == kFydeStoreFeature) {
+    return SystemFeature::kFydeStore;
+  }
+  if (system_feature == kFydeCommunityFeature) {
+    return SystemFeature::kFydeCommunity;
+  }
+  if (system_feature == kFydeWriterFeature) {
+    return SystemFeature::kFydeWriter;
+  }
+  if (system_feature == kFydeImagerFeature) {
+    return SystemFeature::kFydeImager;
   }
   LOG(ERROR) << "Unsupported system feature: " << system_feature;
   return SystemFeature::kUnknownSystemFeature;

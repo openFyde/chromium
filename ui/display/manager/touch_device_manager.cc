@@ -313,6 +313,9 @@ void TouchDeviceManager::AssociateTouchscreens(
     }
   }
 
+  // A pin is an explicit user choice, so it has to be honoured before the
+  // internal stage consumes the internally typed devices.
+  AssociateFromUserPins(&displays, &devices);
   AssociateInternalDevices(&displays, &devices);
   AssociateDevicesWithCollision(&displays, &devices);
   AssociateFromHistoricalData(&displays, &devices);
@@ -323,6 +326,40 @@ void TouchDeviceManager::AssociateTouchscreens(
 
   for (const ui::TouchscreenDevice& device : devices)
     LOG(WARNING) << "Unmatched device " << device.name;
+}
+
+void TouchDeviceManager::AssociateFromUserPins(ManagedDisplayInfoList* displays,
+                                               DeviceList* devices) {
+  if (user_pins_.empty() || devices->empty() || displays->empty())
+    return;
+
+  VLOG(2) << "Trying to match " << devices->size() << " devices "
+          << "and " << displays->size() << " displays based on user pins.";
+
+  for (auto device_it = devices->begin(); device_it != devices->end();) {
+    const auto pin_it =
+        user_pins_.find(TouchDeviceIdentifier::FromDevice(*device_it));
+    if (pin_it == user_pins_.end()) {
+      device_it++;
+      continue;
+    }
+
+    // The pinned display may be absent from this configuration. Keep the pin
+    // and let the remaining stages place the device for this session.
+    ManagedDisplayInfoList::iterator display_it =
+        std::ranges::find(*displays, pin_it->second, &ManagedDisplayInfo::id);
+    if (display_it == displays->end()) {
+      VLOG(2) << "=> Pinned display " << pin_it->second << " for device "
+              << (*device_it).name << " is not connected";
+      device_it++;
+      continue;
+    }
+
+    VLOG(2) << "=> Matched device " << (*device_it).name << " to display "
+            << (*display_it)->name();
+    Associate(*display_it, *device_it);
+    device_it = devices->erase(device_it);
+  }
 }
 
 void TouchDeviceManager::AssociateInternalDevices(
@@ -591,6 +628,11 @@ void TouchDeviceManager::AddTouchAssociation(
   AddTouchCalibrationDataImpl(device, display_id, /*data=*/nullptr);
 }
 
+void TouchDeviceManager::AddUserPin(const ui::TouchscreenDevice& device,
+                                    int64_t display_id) {
+  user_pins_[TouchDeviceIdentifier::FromDevice(device)] = display_id;
+}
+
 void TouchDeviceManager::AddTouchCalibrationDataImpl(
     const ui::TouchscreenDevice& device,
     int64_t display_id,
@@ -723,6 +765,11 @@ void TouchDeviceManager::RegisterTouchAssociations(
     const PortAssociationMap& port_associations) {
   touch_associations_ = touch_associations;
   port_associations_ = port_associations;
+}
+
+void TouchDeviceManager::RegisterUserPins(
+    const ActiveTouchAssociationMap& pins) {
+  user_pins_ = pins;
 }
 
 std::ostream& operator<<(std::ostream& os,

@@ -26,9 +26,6 @@ std::vector<StaticAppId> GetDefaultPinnedApps(
   app_ids.push_back(ash::kNotebookLmAppId);
 #endif  // BUILDFLAG(GOOGLE_CHROME_BRANDING)
 
-  // Pin Mall after AI offerings.
-  app_ids.push_back(ash::kMallSystemAppId);
-
   app_ids.insert(app_ids.end(), {
                                     ash::kGmailAppId,
                                     ash::kGoogleCalendarAppId,

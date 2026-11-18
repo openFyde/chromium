@@ -315,6 +315,9 @@ export class OsSettingsAppsPageElement extends OsSettingsAppsPageElementBase {
             this.androidAppsInfo.playStoreEnabled ?
                 '#androidApps .subpage-arrow' :
                 '#arcEnable'));
+    this.addFocusConfig(
+        routes.ANDROID_APPS_DETAILS_ARC_VM_SHARED_USB_DEVICES,
+        '#arcvmManageUsbDevicesRow');
   }
 
   override currentRouteChanged(newRoute: Route, oldRoute?: Route): void {
@@ -497,6 +500,11 @@ export class OsSettingsAppsPageElement extends OsSettingsAppsPageElementBase {
     const isKeyboardAction = event.detail === 0;
     AndroidAppsBrowserProxyImpl.getInstance().showAndroidAppsSettings(
         isKeyboardAction);
+  }
+
+  private onArcvmManageUsbDevicesClick_(): void {
+    Router.getInstance().navigateTo(
+        routes.ANDROID_APPS_DETAILS_ARC_VM_SHARED_USB_DEVICES);
   }
 
   /** Override ash.settings.appNotification.onNotificationAppChanged */

@@ -313,6 +313,7 @@ template("chrome_extra_paks") {
         "$root_gen_dir/ash/webui/ash_color_internals_resources.pak",
         "$root_gen_dir/ash/webui/ash_demo_mode_app_resources.pak",
         "$root_gen_dir/ash/webui/ash_diagnostics_app_resources.pak",
+        "$root_gen_dir/ash/webui/ash_fyde_assistant_app_resources.pak",
         "$root_gen_dir/ash/webui/ash_eche_app_resources.pak",
         "$root_gen_dir/ash/webui/ash_eche_bundle_resources.pak",
         "$root_gen_dir/ash/webui/ash_files_internals_resources.pak",
@@ -337,6 +338,8 @@ template("chrome_extra_paks") {
         "$root_gen_dir/ash/webui/ash_shimless_rma_resources.pak",
         "$root_gen_dir/ash/webui/ash_shortcut_customization_app_resources.pak",
         "$root_gen_dir/ash/webui/ash_status_area_internals_resources.pak",
+        "$root_gen_dir/ash/webui/ash_text_editor_resources.pak",
+        "$root_gen_dir/ash/webui/ash_usb_imager_resources.pak",
         "$root_gen_dir/ash/webui/ash_vc_background_resources.pak",
         "$root_gen_dir/ash/webui/ash_webui_common_resources.pak",
         "$root_gen_dir/ash/webui/connectivity_diagnostics_resources.pak",
@@ -421,6 +424,7 @@ template("chrome_extra_paks") {
         "//ash/webui/connectivity_diagnostics/resources",
         "//ash/webui/demo_mode_app_ui/resources",
         "//ash/webui/diagnostics_ui/resources",
+        "//ash/webui/fyde_assistant_app_ui/resources:resources",
         "//ash/webui/file_manager/resources:file_manager_swa_resources",
         "//ash/webui/file_manager/untrusted_resources:file_manager_untrusted_resources",
         "//ash/webui/firmware_update_ui/resources",
@@ -456,6 +460,8 @@ template("chrome_extra_paks") {
         "//ash/webui/shimless_rma/resources",
         "//ash/webui/shortcut_customization_ui/resources",
         "//ash/webui/status_area_internals/resources",
+        "//ash/webui/text_editor_ui/resources:resources",
+        "//ash/webui/usb_imager_ui/resources:resources",
         "//ash/webui/vc_background_ui/resources",
         "//ash/wm/overview/birch/resources:coral_resources",
         "//chrome/browser/resources:office_web_app_resources",
@@ -517,6 +523,14 @@ template("chrome_extra_paks") {
       deps += [
         "//chrome/browser/resources/ai_overlay_dialog:resources",
         "//chrome/browser/resources/skills:resources",
+      ]
+
+      sources += [
+        "$root_gen_dir/fydeos/extensions/common/fydeos_extensions_resources.pak",
+      ]
+
+      deps += [
+        "//fydeos/extensions/common:resources",
       ]
     }
 

@@ -120,6 +120,7 @@ source_set("system_features_disable_list") {
       "//components/policy:generated",
       "//components/policy:policy_code_generate",
       "//components/policy/core/common:common_constants",
+      "//fydeos/prefs",
     ]
   }
 }

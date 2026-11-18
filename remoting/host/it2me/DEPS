@@ -1,7 +1,9 @@
 specific_include_rules = {
   "it2me_confirmation_dialog_chromeos.cc": [
     "+chromeos/ui/vector_icons",
+    "+components/prefs",
     "+components/session_manager",
+    "+fydeos/prefs",
     "+ui/message_center/message_center.h",
     "+ui/message_center/public/cpp",
   ],

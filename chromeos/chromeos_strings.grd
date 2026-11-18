@@ -177,6 +177,7 @@
     <file path="strings/chromeos_strings_zh-HK.xtb" lang="zh-HK" />
     <file path="strings/chromeos_strings_zh-TW.xtb" lang="zh-TW" />
     <file path="strings/chromeos_strings_zu.xtb" lang="zu" />
+    <file path="../fydeos/i18n/chromeos/strings/chromeos_strings_zh-CN.xtb" lang="zh-CN" />
   </translations>
   <release seq="1">
     <messages fallback_to_english="true">
@@ -7238,6 +7239,10 @@
       <message name="IDS_ACCESSIBILITY_DICTATION_CONFIRMATION_TEXT" desc="The message shown the first time the user enables Dictation, explaining that the audio data will be sent to Google for transcription. Only displayed if the user is using network speech recognition.">
         Dictation sends your voice to Google to allow voice typing in any text field.
       </message>
+
+      <part file="../fydeos/i18n/chromeos/chromeos_strings.override.grdp" />
+      <part file="../fydeos/i18n/chromeos/chromeos_strings.grdp" />
+
     </messages>
   </release>
 </grit>

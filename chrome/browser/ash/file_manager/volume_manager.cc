@@ -668,7 +668,8 @@ void VolumeManager::OnAutoMountableDiskEvent(
       }
 
       bool mounting = false;
-      if (disk.mount_path().empty() && disk.has_media()) {
+      if (disk.mount_path().empty() && disk.has_media() &&
+          !disk.is_dual_boot_host_disk()) {
         const auto device_id = policy::DeviceId::FromDisk(&disk);
         if (policy::ExternalStoragePolicyController::IsDeviceDisabled(
                 CHECK_DEREF(profile_->GetPrefs()), device_id)) {

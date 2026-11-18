@@ -38,6 +38,9 @@
 #include "base/system/sys_info.h"
 #include "base/time/default_tick_clock.h"
 #include "base/time/tick_clock.h"
+#include "components/prefs/pref_registry_simple.h"
+#include "components/prefs/pref_service.h"
+#include "fydeos/prefs/fydeos_pref_names.h"
 #include "ui/aura/client/aura_constants.h"
 #include "ui/aura/window_observer.h"
 #include "ui/base/accelerators/accelerator.h"
@@ -258,6 +261,31 @@ constexpr TabletModeController::TabletModeBehavior kOnForDev{
     .always_show_overview_button = true,
     .force_physical_tablet_state =
         TabletModeController::ForcePhysicalTabletState::kForceTabletMode,
+};
+
+constexpr TabletModeController::TabletModeBehavior kOnForFydeSwitch{
+    /*use_sensor=*/false,
+    /*observe_display_events=*/false,
+    /*observe_pointer_device_events=*/false,
+    /*block_internal_input_device=*/false,
+    /*always_show_overview_button=*/true,
+    TabletModeController::ForcePhysicalTabletState::kForceTabletMode,
+};
+
+constexpr TabletModeController::TabletModeBehavior kOffForFydeSwitch{
+    /*use_sensor=*/false,
+    /*observe_display_events=*/false,
+    /*observe_pointer_device_events=*/false,
+    /*block_internal_input_device=*/false,
+    /*always_show_overview_button=*/false,
+    TabletModeController::ForcePhysicalTabletState::kForceClamshellMode,
+};
+
+// Values persisted to fydeos::prefs::kTabletLaptopMode; do not renumber.
+enum FydeTabletLaptopMode {
+  kFydeTabletLaptopModeAuto = 0,
+  kFydeTabletLaptopModeTablet = 1,
+  kFydeTabletLaptopModeLaptop = 2,
 };
 
 using LidState = chromeos::PowerManagerClient::LidState;
@@ -587,6 +615,7 @@ void TabletModeController::OnShellInitialized() {
       break;
 
     case UiMode::kNone:
+      RestoreFydeModeFromLocalState();
       break;
   }
 }
@@ -874,6 +903,78 @@ void TabletModeController::SetEnabledForDev(bool enabled) {
   force_notify_events_blocking_changed_ = true;
 
   SetIsInTabletPhysicalState(enabled);
+}
+
+void TabletModeController::SetEnabledByFyde(bool enabled) {
+  tablet_mode_behavior_ = enabled ? kOnForFydeSwitch : kOffForFydeSwitch;
+  force_notify_events_blocking_changed_ = true;
+  PersistFydeMode(enabled ? kFydeTabletLaptopModeTablet
+                          : kFydeTabletLaptopModeLaptop);
+
+  SetIsInTabletPhysicalState(enabled);
+}
+
+bool TabletModeController::IsInFydeForceOnMode() {
+  return tablet_mode_behavior_ == kOnForFydeSwitch;
+}
+
+bool TabletModeController::IsInFydeForceOffMode() {
+  return tablet_mode_behavior_ == kOffForFydeSwitch;
+}
+
+void TabletModeController::SetDefaultBehaviorByFyde() {
+  tablet_mode_behavior_ = kDefault;
+  PersistFydeMode(kFydeTabletLaptopModeAuto);
+  ResetBehaviorByFyde();
+}
+
+void TabletModeController::ResetBehaviorByFyde() {
+  chromeos::PowerManagerClient* power_manager_client =
+      chromeos::PowerManagerClient::Get();
+  power_manager_client->GetSwitchStates(base::BindOnce(
+      &TabletModeController::OnResetBehaviorGetSwitchStates, weak_factory_.GetWeakPtr()));
+}
+
+void TabletModeController::OnResetBehaviorGetSwitchStates(
+    std::optional<chromeos::PowerManagerClient::SwitchStates> result) {
+  OnGetSwitchStates(result);
+
+  const bool new_tablet_physical_state = CalculateIsInTabletPhysicalState();
+  tablet_mode_behavior_ = new_tablet_physical_state ? kOnBySensor : kDefault;
+  force_notify_events_blocking_changed_ = true;
+
+  SetIsInTabletPhysicalState(new_tablet_physical_state);
+}
+
+// static
+void TabletModeController::RegisterLocalStatePrefs(
+    PrefRegistrySimple* registry) {
+  registry->RegisterIntegerPref(fydeos::prefs::kTabletLaptopMode,
+                                kFydeTabletLaptopModeAuto);
+}
+
+void TabletModeController::RestoreFydeModeFromLocalState() {
+  PrefService* local_state = Shell::Get()->local_state();
+  if (!local_state) {
+    return;
+  }
+  switch (local_state->GetInteger(fydeos::prefs::kTabletLaptopMode)) {
+    case kFydeTabletLaptopModeTablet:
+      SetEnabledByFyde(true);
+      break;
+    case kFydeTabletLaptopModeLaptop:
+      SetEnabledByFyde(false);
+      break;
+    default:
+      break;
+  }
+}
+
+void TabletModeController::PersistFydeMode(int mode) {
+  PrefService* local_state = Shell::Get()->local_state();
+  if (local_state) {
+    local_state->SetInteger(fydeos::prefs::kTabletLaptopMode, mode);
+  }
 }
 
 bool TabletModeController::ShouldShowOverviewButton() const {

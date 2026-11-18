@@ -388,6 +388,9 @@ class ArcSessionManager : public ArcSessionRunner::Observer,
 
   // session_manager::SessionManagerObserver overrides.
   void OnUserSessionStartUpTaskCompleted() override;
+  // ---***FYDEOS BEGIN***---
+  void OnSessionStateChanged() override;
+  // ---***FYDEOS END***---
 
   // Getter for |serialno|.
   std::string GetSerialNumber() const;
@@ -471,6 +474,14 @@ class ArcSessionManager : public ArcSessionRunner::Observer,
 
   // Calls StartArc() and starts background requirement checks.
   void StartArcForRegularBoot();
+
+  void StartArcForRegularBootAfterSeconds(int64_t sec);
+
+  // ---***FYDEOS BEGIN***---
+  // Turns the Play-Store-enabled pref on for Fyde profiles once the session is
+  // ACTIVE, so that OOBE is not affected. See the definition for details.
+  void MaybeEnableArcForFydeProfile();
+  // ---***FYDEOS END***---
 
   // Requests to stop ARC instance. This resets two persistent flags:
   // kArcSignedIn and kArcTermsAccepted, so that, in next enabling,
@@ -570,6 +581,11 @@ class ArcSessionManager : public ArcSessionRunner::Observer,
       observer_list_;
   std::unique_ptr<ArcAppLauncher> playstore_launcher_;
   bool reenable_arc_ = false;
+  // ---***FYDEOS BEGIN***---
+  // Set when fydroid's ARC bridge came up while OOBE was still running, so the
+  // Play-Store-enabled pref write has to wait for the session to become ACTIVE.
+  bool fyde_arc_enable_pending_ = false;
+  // ---***FYDEOS END***---
   bool provisioning_reported_ = false;
   bool skipped_terms_of_service_negotiation_ = false;
   bool activation_is_allowed_ = false;

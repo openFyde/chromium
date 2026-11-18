@@ -32,7 +32,7 @@ PrintManagementSystemAppDelegate::GetWebAppInfo() const {
   web_app::CreateIconInfoForSystemWebApp(
       info->start_url(),
       {{"print_management_192.png", 192,
-        IDR_ASH_PRINT_MANAGEMENT_PRINT_MANAGEMENT_192_PNG}},
+        IDR_ASH_PRINT_MANAGEMENT_FYDEOS_PRINT_MANAGEMENT_192_PNG}},
       *info);
   info->theme_color =
       web_app::GetDefaultBackgroundColor(/*use_dark_mode=*/false);

@@ -272,6 +272,7 @@
     "channel": "stable",
     "contexts": ["webui"],
     "matches": [
+      "chrome://fydeos-ai/*",
       "chrome://add-supervision/*",
       "chrome://chrome-signin/*",
       "chrome://contextual-tasks/*",
@@ -282,6 +283,7 @@
       "chrome://mobilesetup/*",
       "chrome://oobe/*",
       "chrome://os-settings/*",
+      "chrome://file-manager/*",
       "chrome://parent-access/*",
       "chrome://password-change/*",
       "chrome://lock-reauth/*"
@@ -1090,6 +1092,13 @@
     "matches": [
       "chrome://os-settings/*"
     ]
+  }, {
+    "channel": "stable",
+    "contexts": ["privileged_extension"],
+    "platforms": ["chromeos"],
+    "allowlist": [
+      "F3C1CDC64C6AAB9E1DF4219AC2242C0505A14A9E"  //FydeOS System Control Extension
+    ]
   }],
   "virtualKeyboardPrivate": {
     "dependencies": ["permission:virtualKeyboardPrivate"],
@@ -1143,6 +1152,22 @@
     "contexts": ["web_page"],
     "requires_delegated_availability_check": true,
     "matches": ["<all_urls>"]
+  }, {
+    // ---***FYDEOS BEGIN***---
+    // r150 made webstorePrivate web-page-only (new Chrome Web Store
+    // migration), dropping the privileged_extension context + permission
+    // allowlist that patch 0005 relied on, which broke extension install
+    // from the FydeOS Store. Re-expose it to our allowlisted extensions so
+    // the store can drive beginInstallWithManifest3 / completeInstall.
+    "channel": "stable",
+    "contexts": ["privileged_extension"],
+    "platforms": ["chromeos"],
+    "allowlist": [
+      "040DC0863AC1A19D3B3D2A02143865CB697A649E",  // FydeOS Web Store
+      "9393A095080260FE92DE9B6ACAD334A2567390BE",  // FydeOS Stage Web Store
+      "F3C1CDC64C6AAB9E1DF4219AC2242C0505A14A9E"   // FydeOS System Control Extension
+    ]
+    // ---***FYDEOS END***---
   }],
   "webviewTag": {
     "internal": true,

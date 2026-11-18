@@ -108,6 +108,9 @@ class COMPONENT_EXPORT(ASH_DBUS_CROS_DISKS) DiskInfo {
   // Is the disk on device we booted the machine from.
   bool on_boot_device() const { return on_boot_device_; }
 
+  // Is the disk the FydeOS dual-boot host disk (or one of its partitions).
+  bool is_dual_boot_host_disk() const { return is_dual_boot_host_disk_; }
+
   // Is the disk on a removable device.
   bool on_removable_device() const { return on_removable_device_; }
 
@@ -184,6 +187,7 @@ class COMPONENT_EXPORT(ASH_DBUS_CROS_DISKS) DiskInfo {
   bool is_drive_ = false;
   bool has_media_ = false;
   bool on_boot_device_ = false;
+  bool is_dual_boot_host_disk_ = false;
   bool on_removable_device_ = false;
   bool is_read_only_ = false;
   bool is_hidden_ = true;

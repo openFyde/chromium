@@ -54,6 +54,8 @@ namespace views {
 class Widget;
 }
 
+class PrefRegistrySimple;
+
 namespace ash {
 
 class InternalInputDevicesEventBlocker;
@@ -205,6 +207,16 @@ class ASH_EXPORT TabletModeController
   // for more details.
   void SetEnabledForDev(bool enabled);
 
+  static void RegisterLocalStatePrefs(PrefRegistrySimple* registry);
+
+  void SetEnabledByFyde(bool enabled);
+  bool IsInFydeForceOnMode();
+  bool IsInFydeForceOffMode();
+  void SetDefaultBehaviorByFyde();
+  void ResetBehaviorByFyde();
+  void OnResetBehaviorGetSwitchStates(
+      std::optional<chromeos::PowerManagerClient::SwitchStates> result);
+
   // Returns true if the system tray should have a overview button.
   bool ShouldShowOverviewButton() const;
 
@@ -293,6 +305,9 @@ class ASH_EXPORT TabletModeController
   // Called when a pointing device config is changed, or when a device list is
   // sent from device manager. This will exit tablet mode if needed.
   void HandlePointingDeviceAddedOrRemoved();
+
+  void RestoreFydeModeFromLocalState();
+  void PersistFydeMode(int mode);
 
   // Callback function of |bluetooth_devices_observer_|. Called when the
   // bluetooth adapter or |device| changes.

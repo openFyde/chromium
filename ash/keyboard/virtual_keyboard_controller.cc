@@ -144,8 +144,11 @@ void VirtualKeyboardController::UpdateKeyboardEnabled() {
   ignore_internal_keyboard_ = Shell::Get()
                                   ->tablet_mode_controller()
                                   ->AreInternalInputDeviceEventsBlocked();
+  // Tablet mode forced from the FydeOS tile leaves the internal keyboard
+  // unblocked, so it must not suppress the on-screen keyboard.
   bool is_internal_keyboard_active =
-      internal_keyboard_name_ && !ignore_internal_keyboard_;
+      internal_keyboard_name_ && !ignore_internal_keyboard_ &&
+      !Shell::Get()->tablet_mode_controller()->IsInFydeForceOnMode();
   keyboard::SetTouchKeyboardEnabled(
       !is_internal_keyboard_active && !touchscreens_.empty() &&
       (external_keyboards_.empty() || ignore_external_keyboard_));

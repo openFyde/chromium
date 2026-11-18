@@ -1,0 +1,63 @@
+// Copyright 2026 The FydeOS Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+module ash.usb_imager.mojom;
+
+struct RemovableDevice {
+  string id;        // opaque storage-unit id (UI never builds a /dev path)
+  string label;     // vendor + model, e.g. "SanDisk Ultra"
+  double capacity;  // bytes; UI formats to GB
+};
+
+// kUnzip is unused (decompression happens in the image_burner daemon, not the
+// browser); kept for enum stability. kWrite = writing to the device, kVerify =
+// reading the device back to verify the write.
+enum Stage { kUnzip, kWrite, kVerify, kComplete };
+
+struct Progress {
+  Stage stage;
+  uint8 percent;    // 0-100 within stage
+};
+
+enum FlashError {
+  kUnmountFailed, kDeviceGone, kExtractFailed, kBurnFailed, kCancelled, kBadImage,
+};
+
+// Result of inspecting the picked image's first sectors. kUnknown for
+// compressed sources, which cannot be inspected without decompressing.
+enum PartitionTable { kUnknown, kPresent, kAbsent };
+
+// Renderer -> Browser
+interface PageHandler {
+  ListDevices() => (array<RemovableDevice> devices);
+
+  // Opens native file picker (.img/.iso/.bin/.xz/.gz; .zip is not offered
+  // because the image_burner daemon cannot stream-decompress it).
+  // Returns chosen path + display name, or null if dismissed. |size| is the
+  // image's byte size, or 0 if it could not be determined; the UI uses it to
+  // reject an image that cannot fit on the selected drive. The UI warns when
+  // |partition_table| is kAbsent, since such an image will not boot after a
+  // raw write.
+  PickImage() => (string? path, string? display_name, double size,
+                  PartitionTable partition_table);
+
+  // Begins flash of |image_path| to |device_id|. Progress/result via Page.
+  StartFlash(string device_id, string image_path);
+
+  CancelFlash();
+};
+
+// Browser -> Renderer (push)
+interface Page {
+  OnDeviceListChanged(array<RemovableDevice> devices); // hotplug insert/remove
+  OnProgress(Progress progress);
+  OnFlashComplete();
+  OnFlashError(FlashError error);
+};
+
+// Factory used by the renderer to create a bound PageHandler + Page pair.
+interface PageHandlerFactory {
+  CreatePageHandler(pending_remote<Page> page,
+                    pending_receiver<PageHandler> handler);
+};

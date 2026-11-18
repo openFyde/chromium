@@ -49,6 +49,7 @@
 #include "ui/events/ash/keyboard_layout_util.h"
 #include "ui/events/devices/device_data_manager.h"
 #include "ui/webui/webui_util.h"
+#include "fydeos/switches/urls/urls_constants.h"
 
 namespace ash::settings {
 
@@ -502,8 +503,8 @@ bool IsTouchCalibrationAvailable() {
 
 bool IsTouchscreenRemappingExperienceAvailable() {
   return features::IsTouchscreenMappingExperienceEnabled() &&
-         Shell::Get()->display_manager()->GetNumExternalDisplays() >= 2 &&
-         display::HasExternalTouchscreenDevice();
+         Shell::Get()->display_manager()->GetNumDisplays() >= 2 &&
+         !ui::DeviceDataManager::GetInstance()->GetTouchscreenDevices().empty();
 }
 
 bool IsOpsDisplayScaleFactorEnabled() {

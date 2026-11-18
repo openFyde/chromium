@@ -434,7 +434,9 @@ void FinalizeInstallJob::OnOriginAssociationValidated(
     web_app->SetWebAppChromeOsData(options_.chromeos_data.value());
   }
 
-  if (provider_->policy_manager().IsWebAppInDisabledList(app_id) &&
+  if ((provider_->policy_manager().IsWebAppInDisabledList(app_id) ||
+       provider_->policy_manager().IsInstallUrlInDisabledList(
+           web_app_info_.install_url)) &&
       web_app->chromeos_data().has_value() &&
       !web_app->chromeos_data()->is_disabled) {
     std::optional<WebAppChromeOsData> cros_data = web_app->chromeos_data();

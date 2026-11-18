@@ -154,6 +154,7 @@ declare global {
         PARTITION_START = 'partition_start',
         PARTITION_SUCCESS = 'partition_success',
         PARTITION_FAIL = 'partition_fail',
+        DUAL_BOOT_DISK_DETECTED = 'dual_boot_disk_detected',
       }
 
       export enum DriveSyncErrorType {
@@ -561,6 +562,7 @@ declare global {
         driveFsBulkPinningEnabled: boolean;
         localUserFilesAllowed: boolean;
         defaultLocation: DefaultLocation;
+        fydeAssistantEnabled: boolean;
         skyVaultMigrationDestination: MigrationDestination;
         skyVaultMigrationStartTime?: string;
       }
@@ -571,6 +573,7 @@ declare global {
         arcRemovableMediaAccessEnabled?: boolean;
         folderShortcuts?: string[];
         driveFsBulkPinningEnabled?: boolean;
+        fydeAssistantEnabled?: boolean;
       }
 
       export interface SearchParams {
@@ -604,6 +607,7 @@ declare global {
         type: DeviceEventType;
         devicePath: string;
         deviceLabel: string;
+        deviceFilePath?: string;
       }
 
       export interface Provider {
@@ -868,6 +872,16 @@ declare global {
       export function cancelMounting(fileUrl: string, callback: () => void):
           void;
 
+      export function getDualBootDisks(
+          callback:
+              (disks: Array<{devicePath: string, deviceFilePath: string,
+                             deviceLabel: string,
+                             isAlreadyMounted: boolean}>) => void):
+          void;
+
+      export function mountDualBootDisk(
+          devicePath: string, callback: () => void): void;
+
       export function removeMount(volumeId: string, callback: () => void): void;
 
       export function getVolumeMetadataList(
@@ -987,6 +1001,14 @@ declare global {
       export function getCrostiniSharedPaths(
           observeFirstForSession: boolean, vmName: string,
           callback: (response: CrostiniSharedPathResponse) => void): void;
+
+      export function getLinuxPackageInfo(
+          entry: Entry,
+          callback: (linux_package_info: LinuxPackageInfo) => void): void;
+
+      export function installLinuxPackage(
+          entry: Entry,
+          callback: (status: InstallLinuxPackageStatus) => void): void;
 
       export function importCrostiniImage(entry: Entry): void;
 

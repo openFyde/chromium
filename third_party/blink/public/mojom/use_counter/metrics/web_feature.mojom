@@ -5227,6 +5227,7 @@ enum WebFeature {
   kWebSpeechTtsSuccess = 5910,
   kWebSpeechTtsError = 5911,
   kEmailVerificationProtocol = 5916,
+  kV8ScreenDetailed_DisplayId_AttributeGetter = 5917,
 
   // Add new features immediately above this line. Don't change the existing
   // numbers of any item, and don't reuse removed slots. Also don't add extra

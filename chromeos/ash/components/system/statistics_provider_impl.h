@@ -50,6 +50,8 @@ class COMPONENT_EXPORT(CHROMEOS_ASH_COMPONENTS_SYSTEM) StatisticsProviderImpl
     // Command line for retrieving the updated hardware class.
     base::CommandLine runtime_hwid_tool{base::CommandLine::NO_PROGRAM};
 
+    base::CommandLine fydeos_hardward_id_tool{base::CommandLine::NO_PROGRAM};
+
     base::FilePath machine_info_filepath;
     base::FilePath oem_manifest_filepath;
     base::FilePath cros_regions_filepath;
@@ -154,6 +156,8 @@ class COMPONENT_EXPORT(CHROMEOS_ASH_COMPONENTS_SYSTEM) StatisticsProviderImpl
 
   // Sets the member `updated_hardware_class_`.
   void SetUpdatedHardwareClass(std::string updated_hardware_class);
+
+  std::string GetFallbackHardwareClass() const;
 
   StatisticsSources sources_;
 

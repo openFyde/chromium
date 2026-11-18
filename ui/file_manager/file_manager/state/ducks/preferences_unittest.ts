@@ -19,6 +19,7 @@ const INITIAL_PREFERENCES: Preferences = {
   arcEnabled: false,
   arcRemovableMediaAccessEnabled: false,
   folderShortcuts: [],
+  fydeAssistantEnabled: false,
   trashEnabled: false,
   officeFileMovedOneDrive: 0,
   officeFileMovedGoogleDrive: 0,

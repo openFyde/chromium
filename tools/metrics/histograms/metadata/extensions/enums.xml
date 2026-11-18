@@ -815,6 +815,15 @@ Called by update_extension_histograms.py.-->
   <int value="573"
       label="PASSWORDS_PRIVATE_ON_PASSWORD_MANAGER_ACTIONABLE_ERROR_CHANGED"/>
   <int value="574" label="INDIGO_PRIVATE_ON_REGENERATE_STARTED"/>
+  <int value="575" label="FYDEOS_SHELL_CLIENT_SYSTEM_NOTIFICATION"/>
+  <int value="576" label="FYDEOS_SHELL_CLIENT_COMMAND_NOTIFICATION"/>
+  <int value="577" label="FYDEOS_SHELL_CLIENT_CUSTOM_NOTIFICATION"/>
+  <int value="578" label="ARC_APPS_PRIVATE_ON_REMOVED"/>
+  <int value="579" label="ARC_APPS_PRIVATE_ON_INSTALLATION_STARTED"/>
+  <int value="580" label="ARC_APPS_PRIVATE_ON_INSTALLATION_PROGRESS_CHANGED"/>
+  <int value="581" label="ARC_APPS_PRIVATE_ON_INSTALLATION_FINISHED"/>
+  <int value="582" label="FYDEOS_LICENSE_INVALID_NOTIFICATION"/>
+  <int value="583" label="FYDEOS_LICENSE_VALID_NOTIFICATION"/>
 </enum>
 
 <!-- LINT.ThenChange(//extensions/browser/extension_event_histogram_value.h:HistogramValue) -->
@@ -2912,6 +2921,32 @@ Called by update_extension_histograms.py.-->
   <int value="1973" label="GLICPRIVATE_ACTIVATETABWITHCONVERSATION"/>
   <int value="1974" label="CONTEXTUALTASKSPRIVATE_GETSTATE"/>
   <int value="1975" label="CONTEXTUALTASKSPRIVATE_LAUNCHPANELINNEWTAB"/>
+  <int value="1976" label="NATIVE_WINDOWS_GET"/>
+  <int value="1977" label="NATIVE_WINDOWS_GETALL"/>
+  <int value="1978" label="NATIVE_WINDOWS_UPDATE"/>
+  <int value="1979" label="NATIVE_WINDOWS_REMOVE"/>
+  <int value="1980" label="NATIVE_WINDOWS_CREATE"/>
+  <int value="1981" label="APP_MANAGEMENT_GETAPPLIST"/>
+  <int value="1982" label="APP_MANAGEMENT_INSTALLWEBAPP"/>
+  <int value="1983" label="APP_MANAGEMENT_INSTALLARCAPP"/>
+  <int value="1984" label="COMMAND_LINE_HASSWITCH"/>
+  <int value="1985" label="COMMAND_LINE_REMOVESWITCH"/>
+  <int value="1986" label="COMMAND_LINE_ADDSWITCH"/>
+  <int value="1987" label="APP_MANAGEMENT_GETARCPOLICY"/>
+  <int value="1988" label="SHELL_SYNC_EXEC"/>
+  <int value="1989" label="SHELL_ASYNC_EXEC"/>
+  <int value="1990" label="SHELL_GET_TASK_STATE"/>
+  <int value="1991" label="SHELL_GET_TASK_OUTPUT"/>
+  <int value="1992" label="SHELL_GET_DAEMON_STATE"/>
+  <int value="1993" label="SHELL_FORCE_CLOSE_TASK"/>
+  <int value="1994" label="FYDEOS_ARC_STATUS_GET"/>
+  <int value="1995" label="INPUT_IME_SHOW_FYDE_LANGUAGE_STATE"/>
+  <int value="1996" label="ARCAPPSPRIVATE_REMOVEPACKAGE"/>
+  <int value="1997" label="ARCAPPSPRIVATE_INSTALLPACKAGE_FROM_PATH"/>
+  <int value="1998" label="FYDEOS_PRIVATE_GET_FYDEOS_INFO"/>
+  <int value="1999" label="LICENSE_MANAGEMENT_REFRESH"/>
+  <int value="2000" label="FILEMANAGERPRIVATE_MOUNTDUALBOOTDISK"/>
+  <int value="2001" label="FILEMANAGERPRIVATE_GETDUALBOOTDISKS"/>
 </enum>
 
 <!-- LINT.ThenChange(//extensions/browser/extension_function_histogram_value.h:HistogramValue) -->
@@ -3306,6 +3341,8 @@ Called by update_extension_permission.py.-->
   <int value="266" label="kGlicPrivateInvoke"/>
   <int value="267" label="kIndigoPrivate"/>
   <int value="268" label="kContextualTasksPrivate"/>
+  <int value="269" label="kFydeOSPrivate"/>
+  <int value="270" label="kFydeOSShellClient"/>
 </enum>
 
 <enum name="ExtensionPolicyReinstallReason">

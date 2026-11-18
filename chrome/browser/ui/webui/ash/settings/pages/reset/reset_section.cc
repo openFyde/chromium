@@ -13,6 +13,7 @@
 #include "chrome/browser/ui/webui/ash/settings/os_settings_features_util.h"
 #include "chrome/browser/ui/webui/ash/settings/search/search_tag_registry.h"
 #include "chrome/browser/ui/webui/settings/reset_settings_handler.h"
+#include "chrome/grit/branded_strings.h"
 #include "chrome/grit/generated_resources.h"
 #include "chrome/grit/locale_settings.h"
 #include "chromeos/ash/components/browser_context_helper/browser_context_helper.h"
@@ -106,7 +107,8 @@ void ResetSection::AddLoadTimeData(content::WebUIDataSource* html_source) {
 
   html_source->AddString(
       "powerwashDescription",
-      l10n_util::GetStringUTF16(IDS_OS_SETTINGS_FACTORY_RESET_DESCRIPTION));
+      l10n_util::GetStringFUTF16(IDS_OS_SETTINGS_FACTORY_RESET_DESCRIPTION,
+                                 l10n_util::GetStringUTF16(IDS_PRODUCT_OS_NAME)));
 }
 
 void ResetSection::AddHandlers(content::WebUI* web_ui) {

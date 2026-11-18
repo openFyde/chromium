@@ -1,0 +1,40 @@
+<!doctype html>
+<html dir="$i18n{textdirection}" lang="$i18n{language}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Imager</title>
+  <link rel="stylesheet" href="chrome://theme/typography.css">
+  <link rel="stylesheet" href="chrome://resources/css/md_colors.css">
+  <link rel="stylesheet" href="chrome://theme/colors.css?sets=legacy,sys">
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; }
+    :root {
+      /* FydeOS brand accent ("Fyde rad" in the design). Stays the same in
+         light and dark; the surrounding surfaces/text follow the CrOS tokens,
+         which is what the dark mock does too. */
+      --imager-brand: #e40046;
+      /* Card fill under the Image/Device rows: a 6% tint of the foreground
+         mixed into the app surface. This reads as a raised well in BOTH themes
+         -- a hair darker than white in light, a hair lighter than near-black in
+         dark -- matching the mock's grey cards. (app_base_shaded went to pure
+         black in dark, i.e. darker than the window, so the card sank instead of
+         lifting.) */
+      --imager-card:
+          color-mix(in srgb, var(--cros-sys-on_surface) 6%,
+              var(--cros-sys-app_base));
+    }
+    /* Both must come from the same token set. With only a colour set, the
+       text follows the CrOS tokens while the background stays whatever the
+       window paints -- in dark mode that left near-black text on a near-black
+       surface. */
+    body { font-family: 'Google Sans Text', Roboto, system-ui, sans-serif;
+           color: var(--cros-sys-on_surface);
+           background-color: var(--cros-sys-app_base); }
+  </style>
+</head>
+<body>
+  <usb-imager-app></usb-imager-app>
+  <script type="module" src="./js/usb_imager_app.js"></script>
+</body>
+</html>

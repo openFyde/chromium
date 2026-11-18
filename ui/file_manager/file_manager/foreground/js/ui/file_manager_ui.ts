@@ -44,7 +44,9 @@ import {FilesAlertDialog} from './files_alert_dialog.js';
 import {FilesConfirmDialog} from './files_confirm_dialog.js';
 import {FilesMenuItem} from './files_menu.js';
 import {GearMenu} from './gear_menu.js';
+import {FydeDropView} from './fydedrop_view.js';
 import {ImportCrostiniImageDialog} from './import_crostini_image_dialog.js';
+import {InstallLinuxPackageDialog} from './install_linux_package_dialog.js';
 import {ListContainer, ListType} from './list_container.js';
 import {Menu} from './menu.js';
 import {MenuItem} from './menu_item.js';
@@ -110,6 +112,12 @@ export class FileManagerUI {
    * TODO(b:289003444): Make it readonly after fixing tests.
    */
   /* readonly */ defaultTaskPicker: DefaultTaskDialog;
+
+  /**
+   * Dialog for installing .deb files
+   * TODO(b:289003444): Make it readonly after fixing tests.
+   */
+  /* readonly */ installLinuxPackageDialog: InstallLinuxPackageDialog;
 
   /**
    * Dialog for import Crostini Image Files (.tini)
@@ -263,6 +271,8 @@ export class FileManagerUI {
    */
   private a11yMessage_: HTMLElement;
 
+  fydeDropView: FydeDropView|null = null;
+
   searchContainer: SearchContainer|null = null;
 
   a11yAnnounces: string[]|null = null;
@@ -311,6 +321,9 @@ export class FileManagerUI {
     this.copyConfirmDialog.setOkLabel(str('CONFIRM_COPY_BUTTON_LABEL'));
 
     this.defaultTaskPicker = new DefaultTaskDialog(this.element);
+
+    this.installLinuxPackageDialog =
+        new InstallLinuxPackageDialog(this.element);
 
     this.importCrostiniImageDialog =
         new ImportCrostiniImageDialog(this.element);
@@ -476,6 +489,8 @@ export class FileManagerUI {
     splitterContainer.addEventListener(
         XfSplitter.events.SPLITTER_DRAGMOVE, this.relayout.bind(this));
 
+    this.fydeDropView =
+        new FydeDropView(queryRequiredElement('#fydedrop-view', this.element));
 
     /**
      * Search container, which controls search UI elements.

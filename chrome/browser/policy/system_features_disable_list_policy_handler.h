@@ -47,7 +47,16 @@ enum class SystemFeature : int {
   kCalculator = 25,           // The Calculator app on ChromeOS.
   kTextEditor = 26,           // The Text Editor app on ChromeOS.
   kVids = 27,                 // The Vids app on ChromeOS.
-  kMaxValue = kVids,
+  // FydeOS first-party apps; numbered from 100 so upstream additions never
+  // collide.
+  kFydeAssistant = 100,
+  kFydeRemoteDesktop = 101,
+  kFydeNotes = 102,
+  kFydeStore = 103,
+  kFydeCommunity = 104,
+  kFydeWriter = 105,
+  kFydeImager = 106,
+  kMaxValue = kFydeImager,
 };
 
 // A disabling mode that decides the user experience when a system feature is
@@ -85,6 +94,13 @@ extern const char kGoogleMapsFeature[];
 extern const char kCalculatorFeature[];
 extern const char kTextEditorFeature[];
 extern const char kVidsFeature[];
+extern const char kFydeAssistantFeature[];
+extern const char kFydeRemoteDesktopFeature[];
+extern const char kFydeNotesFeature[];
+extern const char kFydeStoreFeature[];
+extern const char kFydeCommunityFeature[];
+extern const char kFydeWriterFeature[];
+extern const char kFydeImagerFeature[];
 
 extern const char kBlockedDisableMode[];
 extern const char kHiddenDisableMode[];

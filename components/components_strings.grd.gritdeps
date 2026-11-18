@@ -150,3 +150,8 @@ components/version_ui_strings.grdp
 components/wallet_strings.grdp
 components/webapps_strings.grdp
 components/webxr_strings.grdp
+fydeos/i18n/components/arc_strings.override.grdp
+fydeos/i18n/components/browsing_data_strings.override.grdp
+fydeos/i18n/components/password_manager_strings.override.grdp
+fydeos/i18n/components/strings/components_strings_zh-CN.xtb
+fydeos/i18n/components/version_ui_strings.override.grdp

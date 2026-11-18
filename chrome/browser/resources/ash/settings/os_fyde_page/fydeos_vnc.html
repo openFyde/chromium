@@ -1,0 +1,102 @@
+<style include="settings-shared">
+  .settings-box.two-line > .start {
+    padding-block: var(--cr-section-vertical-padding);
+  }
+  .vnc-fingerprint {
+    font-family: monospace;
+    overflow-wrap: anywhere;
+  }
+  .vnc-pw-dialog-body cr-input {
+    --cr-input-width: 100%;
+    margin-top: 12px;
+  }
+</style>
+<settings-card header-text="$i18n{fydeosSettingsVncSectionTitle}" section="fydeosVnc">
+  <div class="settings-box first two-line">
+    <div class="start padded">
+      <div>$i18n{fydeosSettingsVncEnableLabel}</div>
+      <div class="secondary">$i18n{fydeosSettingsVncEnableSublabel}</div>
+    </div>
+    <div class="separator"></div>
+    <cr-toggle
+      checked="{{vncEnabled_}}"
+      on-change="onVncEnabledChange_">
+    </cr-toggle>
+  </div>
+  <template is="dom-if" if="[[vncEnabled_]]">
+    <template is="dom-if" if="[[boundIp_]]">
+      <div class="settings-box two-line">
+        <div class="start padded">
+          <div>$i18n{fydeosSettingsVncWebUrlLabel}</div>
+          <div class="secondary">
+            <a href="[[webUrl_]]" target="_blank">[[webUrl_]]</a>
+          </div>
+        </div>
+      </div>
+    </template>
+    <template is="dom-if" if="[[fingerprint_]]">
+      <div class="settings-box two-line">
+        <div class="start padded">
+          <div>$i18n{fydeosSettingsVncFingerprintLabel}</div>
+          <div class="secondary vnc-fingerprint">[[fingerprint_]]</div>
+        </div>
+        <div class="separator"></div>
+        <cr-button on-click="onVncRegenerateCert_">
+          $i18n{fydeosSettingsVncRegenerateCert}
+        </cr-button>
+      </div>
+    </template>
+    <div class="settings-box">
+      <div class="start padded">
+        <div>$i18n{fydeosSettingsVncPasswordLabel}</div>
+      </div>
+      <div class="separator"></div>
+      <cr-button on-click="onVncPasswordChangeClick_">
+        $i18n{fydeosSettingsVncPasswordChangeButton}
+      </cr-button>
+    </div>
+    <div class="settings-box two-line">
+      <div class="start padded">
+        <div>$i18n{fydeosSettingsVncAllowInsecureLabel}</div>
+        <div class="secondary">
+          $i18n{fydeosSettingsVncAllowInsecureSublabel}
+        </div>
+      </div>
+      <div class="separator"></div>
+      <cr-toggle
+        checked="{{vncAllowInsecure_}}"
+        on-change="onVncAllowInsecureChange_">
+      </cr-toggle>
+    </div>
+  </template>
+</settings-card>
+<template is="dom-if" if="[[showPasswordDialog_]]" restamp>
+  <cr-dialog id="vncPasswordDialog"
+    close-text="$i18n{close}"
+    show-on-attach
+    on-cancel="onVncPasswordDialogCancel_">
+    <div slot="title">$i18n{fydeosSettingsVncPasswordDialogTitle}</div>
+    <div slot="body" class="vnc-pw-dialog-body">
+      <template is="dom-if" if="[[passwordDialogIsInsecurePrompt_]]">
+        <div>$i18n{fydeosSettingsVncPasswordInsecurePrompt}</div>
+      </template>
+      <template is="dom-if" if="[[!passwordDialogIsInsecurePrompt_]]">
+        <div>$i18n{fydeosSettingsVncPasswordDialogBody}</div>
+      </template>
+      <cr-input
+        type="password"
+        value="{{vncPasswordInput_::input}}"
+        placeholder="$i18n{fydeosSettingsVncPasswordPlaceholder}"
+        on-keydown="onVncPasswordDialogKeyDown_">
+      </cr-input>
+    </div>
+    <div slot="button-container">
+      <cr-button class="cancel-button" on-click="onVncPasswordDialogCancel_">
+        $i18n{cancel}
+      </cr-button>
+      <cr-button class="action-button" on-click="onVncPasswordDialogSave_">
+        $i18n{save}
+      </cr-button>
+    </div>
+  </cr-dialog>
+</template>

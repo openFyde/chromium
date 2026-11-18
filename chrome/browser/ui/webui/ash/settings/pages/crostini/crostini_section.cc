@@ -40,6 +40,7 @@
 #include "ui/base/text/bytes_formatting.h"
 #include "ui/base/webui/web_ui_util.h"
 #include "ui/chromeos/devicetype_utils.h"
+#include "fydeos/switches/urls/urls_constants.h"
 
 namespace ash::settings {
 
@@ -257,6 +258,7 @@ void CrostiniSection::AddLoadTimeData(content::WebUIDataSource* html_source) {
        IDS_SETTINGS_BRUSCHETTA_MIC_DIALOG_SHUTDOWN_BUTTON},
       {"bruschettaRemoveButton", IDS_SETTINGS_BRUSCHETTA_REMOVE_BUTTON},
       {"crostiniPageTitle", IDS_SETTINGS_CROSTINI_TITLE},
+      {"crostiniMenuItemDescription", IDS_SETTINGS_CROSTINI_MENU_ITEM_DESCRIPTION},
       {"crostiniPageLabel", IDS_SETTINGS_CROSTINI_LABEL},
       {"crostiniEnable", IDS_OS_SETTINGS_CROSTINI_SET_UP},
       {"crostiniSharedPathsInstructionsAdd",
@@ -365,6 +367,26 @@ void CrostiniSection::AddLoadTimeData(content::WebUIDataSource* html_source) {
       {"crostiniMicDialogShutdownButton",
        IDS_SETTINGS_CROSTINI_MIC_DIALOG_SHUTDOWN_BUTTON},
       {"crostiniRemove", IDS_SETTINGS_CROSTINI_REMOVE},
+      {"crostiniVersion",
+       IDS_SETTINGS_CROSTINI_VERSION},
+      {"crostiniRelaunch",
+       IDS_SETTINGS_CROSTINI_RELAUNCH},
+      {"crostiniCheckForUpdates",
+       IDS_SETTINGS_CROSTINI_CHECK_FOR_UPDATES},
+      {"crostiniUpdate",
+       IDS_SETTINGS_CROSTINI_UPDATE},
+      {"crostiniUpgradeCheckStarted",
+        IDS_SETTINGS_CROSTINI_UPGRADE_CHECK_STARTED},
+      {"crostiniUpgradeUpToDate",
+       IDS_SETTINGS_CROSTINI_UPGRADE_UP_TO_DATE},
+      {"crostiniUpgradeRelaunch",
+        IDS_SETTINGS_UPGRADE_SUCCESSFUL_RELAUNCH},
+      {"crostiniUpgradeUpdating",
+        IDS_SETTINGS_UPGRADE_UPDATING},
+      {"crostiniUpgradeUpdatingPercent",
+        IDS_SETTINGS_UPGRADE_UPDATING_PERCENT},
+      {"crostiniUpdateAvailable",
+        IDS_SETTINGS_CROSTINI_UPDATE_AVAILABLE},
   };
   html_source->AddLocalizedStrings(kLocalizedStrings);
 

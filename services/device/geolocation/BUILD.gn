@@ -105,7 +105,10 @@ source_set("geolocation") {
       "wifi_data_provider_chromeos.cc",
       "wifi_data_provider_chromeos.h",
     ]
-    deps += [ "//chromeos/ash/components/network" ]
+    deps += [
+      "//chromeos/ash/components/network",
+      "//fydeos/switches",
+    ]
   } else if (is_linux && use_dbus) {
     sources += [
       "wifi_data_provider_linux.cc",

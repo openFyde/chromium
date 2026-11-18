@@ -120,6 +120,18 @@
     width: 248px;
   }
 
+  .md-input {
+    border: 1px solid var(--cros-separator-color);
+    border-radius: 4px;
+    box-sizing: border-box;
+    font-size: 13px;
+    height: 32px;
+    margin-bottom: 8px;
+    padding-inline-end: 16px;
+    padding-inline-start: 16px;
+    width: 248px;
+  }
+
   #shareDiagnosticData {
     margin-bottom: 20px;
   }
@@ -256,7 +268,7 @@
     </div>
     <!-- User e-mail -->
     <div id="userEmail" class="text-field-container"
-        hidden$="[[!hasEmail(feedbackContext)]]">
+        hidden$="[[!hasBackendEmail]]">
       <h2 id="userEmailLabel">[[i18n('userEmailLabel')]]</h2>
       <select id="userEmailDropDown" class="md-select"
           aria-label="[[i18n('userEmailAriaLabel')]]">
@@ -268,9 +280,17 @@
         </option>
       </select>
     </div>
+    <!-- Manual e-mail input (when no email from backend) -->
+    <div id="userEmailInput" class="text-field-container"
+        hidden$="[[hasBackendEmail]]">
+      <h2>[[i18n('userEmailLabel')]]</h2>
+      <input id="userEmailField" type="email" class="md-input"
+          placeholder="user@example.com"
+          on-input="handleEmailInputChanged">
+    </div>
     <!-- User consent -->
     <div id="userConsent" class="checkbox-field-container"
-        hidden$="[[!hasEmail(feedbackContext)]]">
+        hidden$="[[!hasAnyEmail]]">
       <cr-checkbox id="userConsentCheckbox" aria-labelledby="userConsentLabel">
         <div id="userConsentLabel" class="checkbox-label">[[i18n('userConsentLabel')]]</div>
       </cr-checkbox>
@@ -279,7 +299,7 @@
     <div id="shareDiagnosticData">
       <h2 id="shareDiagnosticDataLabel">[[i18n('shareDiagnosticDataLabel')]]</h2>
       <!-- URL -->
-      <div id="pageUrl" class="checkbox-field-container" hidden="[[!feedbackContext.pageUrl.url]]">
+      <div id="pageUrl" class="checkbox-field-container" hidden>
         <cr-checkbox id="pageUrlCheckbox" aria-labelledby="pageUrlLabel" checked>
           <div id="pageUrlLabel" class="checkbox-label">[[i18n('sharePageUrlLabel')]]&nbsp;
             <a href="[[feedbackContext.pageUrl.url]]" class="overflow-text" id="pageUrlText" target="_blank">

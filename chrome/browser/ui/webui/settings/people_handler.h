@@ -214,6 +214,8 @@ class PeopleHandler : public SettingsPageUIHandler,
   void HandleAttemptUserExit(const base::ListValue& args);
   void HandleTurnOnSync(const base::ListValue& args);
   void HandleTurnOffSync(const base::ListValue& args);
+
+  void HandleCleanLocalAutoSignin(const base::ListValue& args);
 #else
   void HandleStartSignin(const base::ListValue& args);
 #endif

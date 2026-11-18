@@ -57,6 +57,7 @@
 #include "components/webapps/common/web_app_id.h"
 #include "content/public/browser/browser_task_traits.h"
 #include "content/public/browser/browser_thread.h"
+#include "fydeos/switches/urls/urls_constants.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
 #include "third_party/abseil-cpp/absl/container/flat_hash_set.h"
 #include "third_party/blink/public/common/manifest/manifest.h"
@@ -425,6 +426,11 @@ bool WebAppPolicyManager::IsDisabledAppsModeHidden(
 bool WebAppPolicyManager::IsWebAppInDisabledList(
     const webapps::AppId& app_id) const {
   return disabled_web_apps_.contains(app_id);
+}
+
+bool WebAppPolicyManager::IsInstallUrlInDisabledList(
+    const GURL& install_url) const {
+  return disabled_install_urls_.contains(install_url);
 }
 
 void WebAppPolicyManager::RefreshPolicyInstalledApps(
@@ -975,6 +981,7 @@ void WebAppPolicyManager::OnDisableModePolicyChanged() {
 
 void WebAppPolicyManager::PopulateDisabledWebAppsIdsLists() {
   disabled_web_apps_.clear();
+  disabled_install_urls_.clear();
 
 #if BUILDFLAG(IS_CHROMEOS)
   disabled_system_apps_.clear();
@@ -1074,6 +1081,30 @@ void WebAppPolicyManager::PopulateDisabledWebAppsIdsLists() {
       case policy::SystemFeature::kVids:
         disabled_web_apps_.insert(ash::kVidsAppId);
         break;
+      case policy::SystemFeature::kFydeAssistant:
+        disabled_system_apps_.insert(ash::SystemWebAppType::FYDE_ASSISTANT);
+        break;
+      case policy::SystemFeature::kFydeRemoteDesktop:
+        disabled_install_urls_.insert(
+            GURL(fydeos::constants::kFydeOSRemoteDesktopURL));
+        break;
+      case policy::SystemFeature::kFydeNotes:
+        disabled_install_urls_.insert(
+            GURL(fydeos::constants::kFydeOSNotesAppURL));
+        break;
+      case policy::SystemFeature::kFydeStore:
+        disabled_install_urls_.insert(
+            GURL(fydeos::constants::kFydeOSAppStoreURL));
+        break;
+      case policy::SystemFeature::kFydeCommunity:
+        disabled_install_urls_.insert(GURL(fydeos::constants::kFydeOSForumURL));
+        break;
+      case policy::SystemFeature::kFydeWriter:
+        disabled_system_apps_.insert(ash::SystemWebAppType::TEXT_EDITOR);
+        break;
+      case policy::SystemFeature::kFydeImager:
+        disabled_system_apps_.insert(ash::SystemWebAppType::kUsbImager);
+        break;
       case policy::SystemFeature::kUnknownSystemFeature:
       case policy::SystemFeature::kBrowserSettings:
       case policy::SystemFeature::kWebStore:
@@ -1090,6 +1121,14 @@ void WebAppPolicyManager::PopulateDisabledWebAppsIdsLists() {
     std::optional<webapps::AppId> app_id =
         GetAppIdForSystemApp(provider_->registrar_unsafe(),
                              *system_web_apps_delegate_map_, app_type);
+    if (app_id.has_value()) {
+      disabled_web_apps_.insert(app_id.value());
+    }
+  }
+
+  for (const GURL& install_url : disabled_install_urls_) {
+    std::optional<webapps::AppId> app_id =
+        provider_->registrar_unsafe().LookUpAppIdByInstallUrl(install_url);
     if (app_id.has_value()) {
       disabled_web_apps_.insert(app_id.value());
     }

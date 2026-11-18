@@ -223,7 +223,11 @@ enum class NotificationCatalogName {
   kFrozenUpdateNotification = 203,
   kDeviceCommandGeolocation = 204,
   kLocalAuthFactorsComplexity = 205,
-  kMaxValue = kLocalAuthFactorsComplexity
+  kFydeOSDataBackup = 206,
+  kFydeOSLicenseEnforcement = 207,
+  kFydeOSCrostiniInstall = 208,
+  kFydeOSVncSwitcher = 209,
+  kMaxValue = kFydeOSVncSwitcher
 };
 // LINT.ThenChange(//tools/metrics/histograms/enums.xml:NotificationCatalogName)
 
@@ -348,7 +352,8 @@ enum class ToastCatalogName {
   kCameraNowAllowed = 61,
   kCameraNowDisallowed = 62,
   kCameraForceDisabled = 63,
-  kMaxValue = kCameraForceDisabled
+  kImeShowFydeLanguageState = 64,
+  kMaxValue = kImeShowFydeLanguageState
 };
 
 }  // namespace ash

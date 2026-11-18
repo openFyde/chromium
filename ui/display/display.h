@@ -290,6 +290,10 @@ class DISPLAY_EXPORT Display final {
   const std::string& label() const { return label_; }
   void set_label(const std::string& label) { label_ = label; }
 
+  // The EDID-based display ID, uniquely identifying a display by its EDID data.
+  int64_t edid_display_id() const { return edid_display_id_; }
+  void set_edid_display_id(int64_t id) { edid_display_id_ = id; }
+
   bool operator==(const Display& rhs) const;
   static bool EqualExceptForHdrHeadroom(const Display& lhs, const Display& rhs);
 
@@ -325,6 +329,7 @@ class DISPLAY_EXPORT Display final {
   bool detected_ = true;
   float display_frequency_ = 0;
   std::string label_;
+  int64_t edid_display_id_ = kInvalidDisplayId;
   uint32_t audio_formats_ = 0;
 };
 

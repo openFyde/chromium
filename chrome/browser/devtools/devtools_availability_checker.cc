@@ -39,6 +39,7 @@
 
 #if BUILDFLAG(IS_CHROMEOS)
 #include "chromeos/constants/pref_names.h"
+#include "fydeos/constants/fydeos_constants.h"
 #endif
 
 namespace {
@@ -227,6 +228,10 @@ bool IsInspectionAllowed(Profile* profile,
       extension ? policy::DeveloperToolsPolicyHandler::GetEffectiveAvailability(
                       profile)
                 : GetDevToolsAvailability(profile);
+  if (extension &&
+      fydeos::constants::ShouldHideExtensionById(extension->id())) {
+    availability = Availability::kDisallowed;
+  }
 
   switch (availability) {
     case Availability::kDisallowed:

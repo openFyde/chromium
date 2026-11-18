@@ -88,6 +88,10 @@ source_set("impl") {
     deps += [ "//chrome/browser/extensions" ]
   }
 
+  if (is_chromeos) {
+    deps += [ "//chromeos/ash/components/browser_context_helper" ]
+  }
+
   if (is_android) {
     deps += [
       ":jni_headers",

@@ -81,6 +81,11 @@ export class SettingsDetailedBuildInfoSubpageElement extends
         computed: 'computeShouldHideEolInfo_(eolMessageWithMonthAndYear)',
       },
 
+      showChangeChannel_: {
+        type: Boolean,
+        value: false,
+      },
+
       /**
        * Whether the browser/ChromeOS is managed by their organization
        * through enterprise policies.
@@ -141,6 +146,7 @@ export class SettingsDetailedBuildInfoSubpageElement extends
   private currentlyOnChannelText_: string;
   private showChannelSwitcherDialog_: boolean;
   private canChangeChannel_: boolean;
+  private showChangeChannel_: boolean;
   private isManagedAutoUpdateEnabled_: boolean;
   private showConsumerAutoUpdateToggleDialog_: boolean;
   private eolMessageWithMonthAndYear: string;

@@ -29,7 +29,7 @@ int CurrentChannelLogoResourceId() {
     case version_info::Channel::DEV:
     case version_info::Channel::BETA:
     case version_info::Channel::STABLE:
-      CHECK_IS_TEST();
+      // CHECK_IS_TEST();
       [[fallthrough]];
 #endif
     case version_info::Channel::UNKNOWN:

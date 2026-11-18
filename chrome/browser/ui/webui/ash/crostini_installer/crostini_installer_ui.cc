@@ -37,6 +37,7 @@
 #include "ui/web_dialogs/web_dialog_ui.h"
 #include "ui/webui/mojo_web_ui_controller.h"
 #include "ui/webui/webui_util.h"
+#include "fydeos/switches/urls/urls_constants.h"
 
 namespace {
 void AddStringResources(content::WebUIDataSource* source) {
@@ -104,7 +105,9 @@ void AddStringResources(content::WebUIDataSource* source) {
                                 crostini::disk::kDownloadSizeBytes)),
                             ui::DataUnits::kMebibyte, /*show_units=*/true)));
   source->AddString("learnMoreUrl",
-                    base::StrCat({ash::external_urls::kLinuxAppsLearnMoreURL,
+  //---***FYDEOS BEGIN***---
+                    base::StrCat({fydeos::constants::kLinuxAppsLearnMoreURL,
+  //---***FYDEOS END***---
                                   "&b=", base::SysInfo::GetLsbReleaseBoard()}));
 
   source->AddString(

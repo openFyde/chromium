@@ -720,7 +720,7 @@ void SettingsUI::InitBrowserSettingsWebUIHandlers() {
 
   // TODO(jamescook): Sort out how account management is split between Chrome OS
   // and browser settings.
-  if (ash::IsAccountManagerAvailable(profile)) {
+  if (ash::IsAccountManagerAvailable(profile) && !profile->IsFydeProfile()) {
     auto* account_manager =
         ash::AccountManagerFactory::Get()->GetAccountManager(
             profile->GetPath().value());

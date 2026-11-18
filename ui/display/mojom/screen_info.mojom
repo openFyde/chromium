@@ -69,4 +69,7 @@ struct ScreenInfo {
 
   // Not web-exposed; the display::Display::id(), for internal tracking only.
   int64 display_id;
+
+  // The EDID-based display ID, uniquely identifying a display by its EDID data.
+  int64 edid_display_id;
 };

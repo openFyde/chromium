@@ -154,8 +154,13 @@ bool IwaKeyDistributionInfoProvider::IsManagedInstallPermitted(
     return true;
   }
 
-  bool is_permitted =
-      component_ && component_->data.managed_allowlist.contains(web_bundle_id);
+  // ---***FYDEOS BEGIN***---
+  // FydeOS never receives Google's IWA Key Distribution component, so the
+  // managed allowlist is always empty and would reject every policy- and
+  // kiosk-installed IWA. Managed IWA installs are gated by FydeOS Management
+  // Cloud policy instead.
+  bool is_permitted = true;
+  // ---***FYDEOS END***---
 
   base::UmaHistogramEnumeration(
       kIwaKeyDistributionManagedInstallCheckInfoSourceHistogramName,
@@ -173,8 +178,13 @@ bool IwaKeyDistributionInfoProvider::IsManagedUpdatePermitted(
     return true;
   }
 
-  bool is_permitted =
-      component_ && component_->data.managed_allowlist.contains(web_bundle_id);
+  // ---***FYDEOS BEGIN***---
+  // FydeOS never receives Google's IWA Key Distribution component, so the
+  // managed allowlist is always empty and would reject every policy- and
+  // kiosk-installed IWA. Managed IWA installs are gated by FydeOS Management
+  // Cloud policy instead.
+  bool is_permitted = true;
+  // ---***FYDEOS END***---
 
   base::UmaHistogramEnumeration(
       kIwaKeyDistributionManagedUpdateCheckInfoSourceHistogramName,

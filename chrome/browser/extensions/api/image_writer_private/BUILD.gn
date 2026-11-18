@@ -1,0 +1,43 @@
+# Copyright 2026 The FydeOS Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# Shared, narrow target for the image_writer archive extractors. Split out of the
+# monolithic //chrome/browser/extensions:extensions target so that the FydeOS USB
+# Imager ash backend (//chrome/browser/ash/usb_imager) can reuse the same
+# sandboxed extractors without dragging in (and cycling through) all of
+# //chrome/browser/extensions or //chrome/browser. The .xz/.tar extractors still
+# perform decompression in the sandboxed FileUtil utility process via
+# //chrome/browser:file_util_service.
+source_set("image_writer_extractors") {
+  visibility = [
+    "//chrome/browser/ash/usb_imager/*",
+    "//chrome/browser/extensions/*",
+  ]
+
+  sources = [
+    "error_constants.cc",
+    "error_constants.h",
+    "extraction_properties.cc",
+    "extraction_properties.h",
+    "tar_extractor.cc",
+    "tar_extractor.h",
+    "xz_extractor.cc",
+    "xz_extractor.h",
+    "zip_extractor.cc",
+    "zip_extractor.h",
+  ]
+
+  public_deps = [
+    # zip_extractor.h includes third_party/zlib/google/zip_reader.h.
+    "//base",
+    "//chrome/services/file_util/public/mojom",
+    "//mojo/public/cpp/bindings",
+    "//third_party/zlib/google:zip",
+  ]
+
+  deps = [
+    # LaunchFileUtilService() for the sandboxed .xz/.tar extraction path.
+    "//chrome/browser:file_util_service",
+  ]
+}

@@ -57,6 +57,12 @@ export class ShareDataPageElement extends ShareDataPageElementBase {
           {type: Boolean, readOnly: false, notify: true},
       shouldShowAutofillCheckbox:
           {type: Boolean, readOnly: false, notify: true},
+      hasBackendEmail:
+          {type: Boolean, readOnly: false, notify: true, value: false},
+      manualEmail:
+          {type: String, value: ''},
+      hasAnyEmail:
+          {type: Boolean, computed: 'computeHasAnyEmail(hasBackendEmail, manualEmail)'},
     };
   }
 
@@ -65,6 +71,9 @@ export class ShareDataPageElement extends ShareDataPageElementBase {
   shouldShowBluetoothCheckbox: boolean;
   shouldShowWifiDebugLogsCheckbox: boolean;
   shouldShowAutofillCheckbox: boolean;
+  hasBackendEmail: boolean;
+  manualEmail: string;
+  hasAnyEmail: boolean;
   private feedbackServiceProvider: FeedbackServiceProviderInterface;
 
   constructor() {
@@ -140,6 +149,16 @@ export class ShareDataPageElement extends ShareDataPageElementBase {
   protected handleScreenshotDialogCloseClick(): void {
     strictQuery('#screenshotDialog', this.shadowRoot, HTMLDialogElement)
         .close();
+  }
+
+  protected handleEmailInputChanged(): void {
+    this.manualEmail =
+        strictQuery('#userEmailField', this.shadowRoot, HTMLInputElement).value;
+  }
+
+  private computeHasAnyEmail(
+      hasBackendEmail: boolean, manualEmail: string): boolean {
+    return hasBackendEmail || !!manualEmail;
   }
 
   protected handleUserEmailDropDownChanged(): void {
@@ -295,9 +314,10 @@ export class ShareDataPageElement extends ShareDataPageElementBase {
       report.attachedFile = attachedFile;
     }
 
-    const email =
+    const email = this.hasBackendEmail ?
         strictQuery('#userEmailDropDown', this.shadowRoot, HTMLSelectElement)
-            .value;
+            .value :
+        this.manualEmail;
     if (email) {
       report.feedbackContext.email = email;
     }
@@ -493,6 +513,11 @@ export class ShareDataPageElement extends ShareDataPageElementBase {
   }
 
   private onFeedbackContextChanged(): void {
+    // Record whether the backend provided an email, so the UI can stably
+    // decide between showing the dropdown vs the manual input field.
+    if (this.feedbackContext !== null) {
+      this.hasBackendEmail = !!this.feedbackContext.email;
+    }
     // We can only set up the hyperlink for the performance trace checkbox once
     // we receive the trace id.
     if (this.feedbackContext !== null && this.feedbackContext.traceId !== 0) {

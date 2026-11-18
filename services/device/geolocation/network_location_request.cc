@@ -19,6 +19,10 @@
 #include "base/functional/bind.h"
 #include "base/json/json_reader.h"
 #include "base/json/json_writer.h"
+#include "build/build_config.h"
+#if BUILDFLAG(IS_CHROMEOS)
+#include "fydeos/switches/services/services_switches.h"
+#endif
 #include "base/memory/ptr_util.h"
 #include "base/metrics/histogram.h"
 #include "base/metrics/histogram_functions.h"
@@ -347,7 +351,17 @@ struct AccessPointLess {
 };
 
 GURL FormRequestURL(const std::string& api_key) {
+#if BUILDFLAG(IS_CHROMEOS)
+  // FydeOS: route web Geolocation API requests through FydeOS's own backend
+  // by default. The FydeOS endpoint speaks the same protocol as Google's
+  // geolocate API (POST {considerIp, wifiAccessPoints, ...} → {location,
+  // accuracy}). Passing --disable-fydeos-geolocation-api reverts to Google.
+  GURL url(fydeos::switches::DisableFydeOSGeolocationAPI()
+               ? kNetworkLocationBaseUrl
+               : fydeos::switches::GetFydeOSGeolocationAPIUrl());
+#else
   GURL url(kNetworkLocationBaseUrl);
+#endif
   if (!api_key.empty()) {
     std::string query(url.GetQuery());
     if (!query.empty())

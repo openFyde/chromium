@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- extend chrome/app/generated_resources.grd -->
+<grit-part>
+
+  <if expr="not openfyde">
+    <message name="IDS_EXTENSION_PROMPT_WARNING_FYDEOS_PRIVATE_API" desc="Permission string for implementing FydeOS Private Api">
+      Interface and communicate with FydeOS core services and processes.
+    </message>
+  </if>
+  <if expr="openfyde">
+    <message name="IDS_EXTENSION_PROMPT_WARNING_FYDEOS_PRIVATE_API" desc="Permission string for implementing FydeOS Private Api">
+      Interface and communicate with openFyde core services and processes.
+    </message>
+  </if>
+  <message name="IDS_EXTENSION_PROMPT_WARNING_FYDEOS_SHELL_CLIENT_API" desc="Permission for excuting shell command">
+    Read and write files to your hard drive; executing safe and whitelisted commands in the shell.
+  </message>
+
+  <message name="IDS_CONTENT_CONTEXT_ASK_FYDEOS_AI" desc="The name of the 'Ask FydeOS AI' command in the content area context menu when text is selected. Opens the FydeOS AI app and prefills the composer with the selected text.">
+    Ask FydeOS AI
+  </message>
+
+  <message name="IDS_FYDEOS_VNC_SWITCH_DISPLAY_BUTTON" desc="Tooltip and accessible name of the floating button shown while the FydeOS VNC service is capturing a display on a multi-display system. Clicking it switches which display is streamed to VNC clients.">
+    Switch captured display
+  </message>
+
+  <message name="IDS_FYDEOS_VNC_SWITCHER_NOTICE_TITLE" desc="Title of the one-time notification explaining the floating VNC display-switcher button.">
+    Switch the display shared over VNC
+  </message>
+  <message name="IDS_FYDEOS_VNC_SWITCHER_NOTICE_MESSAGE" desc="Body of the one-time notification explaining the floating VNC display-switcher button. The button shows a monitor icon and a counter like 1/2.">
+    Click the floating monitor button to change which display VNC viewers see. Press and drag it to move it out of the way.
+  </message>
+  <message name="IDS_FYDEOS_VNC_SWITCHER_NOTICE_DONT_SHOW_AGAIN" desc="Button on the VNC display-switcher explainer notification that permanently suppresses it.">
+    Don't show again
+  </message>
+  <message name="IDS_FYDEOS_VNC_NOTICE_DISPLAY_SOURCE" desc="Display source label of VNC-related system notifications.">
+    VNC
+  </message>
+
+</grit-part>

@@ -99,6 +99,9 @@ export class HistorySideBarElement extends CrLitElement {
       showGMAAndGAA_: {type: Boolean},
 
       showHistoryClusters_: {type: Boolean},
+
+      isFydeLocalAccount_: {type: Boolean},
+
     };
   }
 
@@ -118,6 +121,8 @@ export class HistorySideBarElement extends CrLitElement {
   protected accessor showGAAOnly_: boolean = false;
   protected accessor showGMAAndGAA_: boolean = false;
   private accessor showHistoryClusters_: boolean = false;
+  protected accessor isFydeLocalAccount_: boolean =
+      loadTimeData.getBoolean('isFydeLocalAccount');
 
   override connectedCallback() {
     super.connectedCallback();

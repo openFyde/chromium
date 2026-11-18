@@ -1093,6 +1093,10 @@ inline constexpr char kDisplayTouchAssociations[] =
 // A dictionary pref that stores the port mapping for touch devices.
 inline constexpr char kDisplayTouchPortAssociations[] =
     "settings.display.port_associations";
+// A dictionary pref that stores the display each touch device was explicitly
+// mapped to by the user.
+inline constexpr char kDisplayTouchUserPins[] =
+    "settings.display.touch_user_pins";
 // A list pref that stores the mirror info for each external display.
 inline constexpr char kExternalDisplayMirrorInfo[] =
     "settings.display.external_display_mirror_info";

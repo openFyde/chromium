@@ -14,6 +14,7 @@
 #include "ash/webui/boca_ui/mojom/boca.mojom.h"
 #include "ash/webui/camera_app_ui/camera_app_helper.mojom.h"
 #include "ash/webui/camera_app_ui/camera_app_ui.h"
+#include "ash/webui/fyde_assistant_app_ui/fyde_assistant_app_ui.h"
 #include "ash/webui/color_internals/color_internals_ui.h"
 #include "ash/webui/color_internals/mojom/color_internals.mojom.h"
 #include "ash/webui/common/mojom/accelerator_fetcher.mojom.h"
@@ -76,6 +77,8 @@
 #include "ash/webui/shortcut_customization_ui/backend/search/search.mojom.h"
 #include "ash/webui/shortcut_customization_ui/mojom/shortcut_customization.mojom.h"
 #include "ash/webui/shortcut_customization_ui/shortcut_customization_app_ui.h"
+#include "ash/webui/usb_imager_ui/mojom/usb_imager.mojom.h"
+#include "ash/webui/usb_imager_ui/usb_imager_ui.h"
 #include "ash/webui/vc_background_ui/vc_background_ui.h"
 #include "chrome/browser/ash/borealis/borealis_motd_ui_impl.h"
 #include "chrome/browser/chromeos/upload_office_to_cloud/upload_office_to_cloud.h"
@@ -497,6 +500,9 @@ void PopulateChromeWebUIFrameBindersPartsCros(
   RegisterWebUIControllerInterfaceBinder<
       ash::firmware_update::mojom::SystemUtils, ash::FirmwareUpdateAppUI>(map);
 
+  RegisterWebUIControllerInterfaceBinder<
+      ash::usb_imager::mojom::PageHandlerFactory, ash::UsbImagerUI>(map);
+
   if (ash::features::IsDriveFsMirroringEnabled()) {
     RegisterWebUIControllerInterfaceBinder<
         ash::manage_mirrorsync::mojom::PageHandlerFactory,
@@ -639,6 +645,10 @@ void PopulateChromeWebUIFrameInterfaceBrokersUntrustedPartsCros(
       .Add<ash::media_app_ui::mojom::UntrustedServiceFactory>();
 
   registry.ForWebUI<ash::HelpAppUntrustedUI>();
+
+  if (ash::features::IsFydeAssistantEnabled()) {
+    registry.ForWebUI<ash::FydeAssistantAppUI>();
+  }
 
   registry.ForWebUI<ash::ScannerFeedbackUntrustedUI>()
       .Add<ash::mojom::scanner_feedback_ui::PageHandler>();

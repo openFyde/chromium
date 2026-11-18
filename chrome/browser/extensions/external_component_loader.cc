@@ -31,6 +31,30 @@
 
 static_assert(BUILDFLAG(ENABLE_EXTENSIONS_CORE));
 
+#include "base/strings/stringprintf.h"
+#include "fydeos/switches/services/services_switches.h"
+
+namespace {
+
+void AddFydeOSExtensions(base::DictValue& prefs) {
+  const char update_url_template[] =
+    "%s/update/%s/updates.xml";
+  std::vector<std::string> preinstalled_apps = {
+    "mofiofjpikncjaigmdlblhojbnkabako",  // system controller
+    "nfglebjgiflmmcdddkbcbgmdkomlfcpa",  // rime
+  };
+  const std::string base_update_url =
+    fydeos::switches::GetFydeOSWebStoreUpdateUrl();
+  std::string update_url;
+  for (const auto& app_id : preinstalled_apps) {
+    update_url = base::StringPrintf(update_url_template,
+        base_update_url.c_str(), app_id.c_str());
+    prefs.SetByDottedPath(app_id + ".external_update_url", update_url);
+  }
+}
+
+}  // namespace
+
 namespace extensions {
 
 ExternalComponentLoader::ExternalComponentLoader(Profile* profile)
@@ -64,6 +88,8 @@ void ExternalComponentLoader::StartLoading() {
     }
   }
 #endif
+
+  AddFydeOSExtensions(prefs);
 
   LoadFinished(std::move(prefs));
 }

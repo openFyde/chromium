@@ -16,6 +16,7 @@
 #include "build/build_config.h"
 #include "extensions/browser/api/messaging/native_message_host.h"
 #include "remoting/base/passthrough_oauth_token_getter.h"
+#include "remoting/signaling/delegating_signal_strategy.h"
 #include "remoting/host/chromeos/chromeos_enterprise_params.h"
 #include "remoting/host/it2me/it2me_host.h"
 #include "remoting/host/it2me/reconnect_params.h"
@@ -34,7 +35,7 @@ namespace remoting {
 class ChromotingHostContext;
 class ElevatedNativeMessagingHost;
 class PolicyWatcher;
-
+class SignalStrategy;
 // Implementation of the native messaging host process.
 class It2MeNativeMessagingHost : public It2MeHost::Observer,
                                  public extensions::NativeMessageHost {
@@ -83,6 +84,10 @@ class It2MeNativeMessagingHost : public It2MeHost::Observer,
   void ProcessDisconnect(base::DictValue message, base::DictValue response);
   void ProcessUpdateAccessTokens(base::DictValue message,
                                  base::DictValue response);
+  void ProcessIncomingIq(base::DictValue message, base::DictValue response);
+  void SendOutgoingIq(const std::string& iq);
+  std::unique_ptr<SignalStrategy> CreateDelegatedSignalStrategy(
+      const base::DictValue& message);
   void SendErrorAndExit(base::DictValue response,
                         const protocol::ErrorCode error_code) const;
   void SendPolicyErrorAndExit() const;
@@ -117,6 +122,7 @@ class It2MeNativeMessagingHost : public It2MeHost::Observer,
 #endif  // BUILDFLAG(IS_WIN)
 
   raw_ptr<Client> client_ = nullptr;
+  DelegatingSignalStrategy::IqCallback incoming_message_callback_;
   std::unique_ptr<ChromotingHostContext> host_context_;
   std::unique_ptr<It2MeHostFactory> factory_;
   scoped_refptr<It2MeHost> it2me_host_;

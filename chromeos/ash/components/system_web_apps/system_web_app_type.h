@@ -144,6 +144,20 @@ enum class SystemWebAppType {
   // Contact: cros-families-eng@google.com
   GRADUATION = 31,
 
+  FYDE_ASSISTANT = 32,
+
+  // Built-in plain-text editor ("Write"), classic Notepad-style.
+  //
+  // Source: //ash/webui/text_editor_ui/
+  // Contact: yibo@fydeos.io
+  TEXT_EDITOR = 33,
+
+  // FydeOS USB Imager: flashes a disk image onto a removable USB drive.
+  //
+  // Source: //ash/webui/usb_imager_ui/
+  // Contact: yibo@fydeos.io
+  kUsbImager = 34,
+
   // When adding a new System App, remember to:
   //
   // 1. Add a corresponding histogram suffix in WebAppSystemAppInternalName
@@ -183,7 +197,7 @@ enum class SystemWebAppType {
   //
   // 8. Have one of System Web App Platform owners review the CL.
   //    See: //ash/webui/PLATFORM_OWNERS
-  kMaxValue = GRADUATION,
+  kMaxValue = kUsbImager,
 };
 
 }  // namespace ash

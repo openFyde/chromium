@@ -44,6 +44,8 @@ source_set("common") {
     "it2me_host.h",
     "it2me_native_messaging_host.cc",
     "it2me_native_messaging_host.h",
+    "../xmpp_register_support_host_request.cc",
+    "../xmpp_register_support_host_request.h",
     "reconnect_params.cc",
     "reconnect_params.h",
   ]
@@ -118,6 +120,8 @@ source_set("common") {
   if (is_chromeos) {
     deps += [
       "//chromeos/ui/vector_icons",
+      "//components/prefs",
+      "//fydeos/prefs",
       "//remoting/host/chromeos",
       "//remoting/host/chromeos:features",
       "//remoting/host/chromeos:host_event_reporter_impl",

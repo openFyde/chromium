@@ -46,6 +46,8 @@
 #include "base/task/thread_pool.h"
 #include "base/task/thread_pool/thread_pool_instance.h"
 #include "build/branding_buildflags.h"
+#include "chrome/browser/ash/fydeos/vnc/vnc_pref_bridge.h"
+#include "fydeos/build/config/buildflags.h"
 #include "build/config/chromebox_for_meetings/buildflags.h"  // PLATFORM_CFM
 #include "build/config/cuttlefish/buildflags.h"  // PLATFORM_CUTTLEFISH
 #include "build/config/squid/buildflags.h"       // PLATFORM_SQUID
@@ -301,6 +303,12 @@
 #include "ui/base/ui_base_features.h"
 #include "ui/events/ash/pref_names.h"
 #include "ui/events/event_utils.h"
+//---***FYDEOS BEGIN***---
+#include "fydeos/misc/fydeos_misc_scheduler.h"
+#if BUILDFLAG(USE_FYDEOS_LICENSE)
+#include "fydeos/license/fydeos_license_manager.h"
+#endif
+//---***FYDEOS END***---
 
 #if BUILDFLAG(PLATFORM_CFM)
 #include "chrome/browser/ash/chromebox_for_meetings/cfm_chrome_services.h"
@@ -574,6 +582,12 @@ class DBusServices {
     DeviceSettingsService::Get()->StartProcessing(
         g_browser_process->local_state(), SessionManagerClient::Get(),
         OwnerSettingsServiceAshFactory::GetInstance()->GetOwnerKeyUtil());
+    //---***FYDEOS BEGIN***---
+    fydeos::misc::FydeMiscScheduler::Initialize();
+#if BUILDFLAG(USE_FYDEOS_LICENSE)
+    fydeos::license::LicenseManager::Initialize();
+#endif
+    //---***FYDEOS END***---
   }
 
   void CreateMachineLearningDecisionProvider() {
@@ -595,6 +609,12 @@ class DBusServices {
   ~DBusServices() {
     rollback_network_config::Shutdown();
     chromeos::sensors::SensorHalDispatcher::Shutdown();
+    //---***FYDEOS BEGIN***---
+    fydeos::misc::FydeMiscScheduler::Shutdown();
+#if BUILDFLAG(USE_FYDEOS_LICENSE)
+    fydeos::license::LicenseManager::Shutdown();
+#endif
+    //---***FYDEOS END***---
     NetworkHandler::Shutdown();
     WifiP2PController::Shutdown();
     disks::DiskMountManager::Shutdown();
@@ -1305,6 +1325,14 @@ void ChromeBrowserMainPartsAsh::PostProfileInit(Profile* profile,
     // Initialize an observer to update NetworkHandler's pref based services.
     network_pref_state_observer_ = std::make_unique<NetworkPrefStateObserver>(
         *g_browser_process->local_state());
+
+    // Bridge the fydeos.vnc.enabled pref to the daemon's SetEnabled
+    // D-Bus method. Pushes the current pref value on construction so the
+    // daemon (which auto-starts in Disabled state) reflects whatever the
+    // user last persisted.
+    vnc_pref_bridge_ = std::make_unique<::fydeos::vnc::VncPrefBridge>(
+        g_browser_process->local_state(),
+        ::ash::DBusThreadManager::Get()->GetSystemBus());
 
     // Initialize an observer to update CrosBluetoothConfig's pref based
     // services.

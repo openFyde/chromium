@@ -106,6 +106,9 @@ class COMPONENT_EXPORT(CHROMEOS_ASH_COMPONENTS_DISKS) Disk {
   // Is the device on the boot device.
   bool on_boot_device() const { return on_boot_device_; }
 
+  // Is the device the FydeOS dual-boot host disk (or one of its partitions).
+  bool is_dual_boot_host_disk() const { return is_dual_boot_host_disk_; }
+
   // Is the device on the removable device.
   bool on_removable_device() const { return on_removable_device_; }
 
@@ -167,6 +170,7 @@ class COMPONENT_EXPORT(CHROMEOS_ASH_COMPONENTS_DISKS) Disk {
   bool is_read_only_hardware_ = false;
   bool has_media_ = false;
   bool on_boot_device_ = false;
+  bool is_dual_boot_host_disk_ = false;
   bool on_removable_device_ = false;
   bool is_hidden_ = false;
   bool is_auto_mountable_ = false;
@@ -205,6 +209,7 @@ class COMPONENT_EXPORT(CHROMEOS_ASH_COMPONENTS_DISKS) Disk::Builder {
   Builder& SetIsReadOnlyHardware(bool is_read_only_hardware);
   Builder& SetHasMedia(bool has_media);
   Builder& SetOnBootDevice(bool on_boot_device);
+  Builder& SetIsDualBootHostDisk(bool is_dual_boot_host_disk);
   Builder& SetOnRemovableDevice(bool on_removable_device);
   Builder& SetIsHidden(bool is_hidden);
   Builder& SetFileSystemType(const std::string& file_system_type);

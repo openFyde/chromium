@@ -1431,6 +1431,8 @@ chromium-metrics-reviews@google.com.
         summary="System-installed app: ShortcutCustomization"/>
     <variant name="System.Apps.Terminal"
         summary="System-installed app: Terminal"/>
+    <variant name="System.Apps.TextEditor"
+        summary="System-installed app: Text editor"/>
     <variant name="System.Apps.VcBackground"
         summary="System-installed app: VC Background"/>
     <variant name="System.Profiles.Ephemeral"

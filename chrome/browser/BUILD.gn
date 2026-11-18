@@ -1354,12 +1354,15 @@ source_set("core") {
   if (is_chromeos) {
     deps += [
       "//ash/webui/camera_app_ui",
+      "//ash/webui/fyde_assistant_app_ui",
       "//ash/webui/help_app_ui",
       "//ash/webui/media_app_ui",
       "//ash/webui/print_management:url_constants",
       "//ash/webui/recorder_app_ui",
       "//ash/webui/scanning:url_constants",
       "//ash/webui/shortcut_customization_ui:url_constants",
+      "//ash/webui/text_editor_ui",
+      "//ash/webui/usb_imager_ui",
       "//chrome/browser/apps/app_discovery_service",
       "//chrome/browser/apps/app_service",
       "//chrome/browser/apps/app_service/app_install:navigation_throttle",
@@ -2628,6 +2631,8 @@ static_library("browser") {
     "//ui/snapshot",
     "//ui/strings",
     "//ui/webui",
+    "//fydeos/prefs",
+    "//fydeos/switches",
     "//ui/webui:buildflags",
 
     # TODO(crbug.com/430804948): Remove this circular dependency when the
@@ -2643,6 +2648,14 @@ static_library("browser") {
     "//chrome/browser/sharing/glic_experimental_triggering:impl",
     "//chrome/browser/ui/webauthn:impl",
   ]
+
+  if (is_chromeos) {
+    if (use_fydeos_license) {
+      deps += [
+        "//fydeos/license",
+      ]
+    }
+  }
 
   if (enable_webui_ntp) {
     deps += [
@@ -3399,6 +3412,8 @@ static_library("browser") {
       "//ash/webui/shortcut_customization_ui/mojom",
       "//ash/webui/status_area_internals",
       "//ash/webui/status_area_internals/mojom",
+      "//ash/webui/usb_imager_ui",
+      "//ash/webui/usb_imager_ui/mojom",
       "//ash/webui/vc_background_ui",
       "//build:chromeos_buildflags",
       "//chrome/app/theme:chrome_unscaled_resources_grit",
@@ -3622,6 +3637,7 @@ static_library("browser") {
       "//chrome/browser/ash/sync",
       "//chrome/browser/ash/system",
       "//chrome/browser/ash/system_logs",
+      "//chrome/browser/ash/fydeos_ai",
       "//chrome/browser/ash/system_web_apps",
       "//chrome/browser/ash/system_web_apps/apps",
       "//chrome/browser/ash/system_web_apps/apps/camera_app",
@@ -4146,6 +4162,7 @@ static_library("browser") {
       "//chrome/browser/ash/sync",
       "//chrome/browser/ash/system",
       "//chrome/browser/ash/system_logs",
+      "//chrome/browser/ash/fydeos_ai",
       "//chrome/browser/ash/system_web_apps",
       "//chrome/browser/ash/system_web_apps/apps",
       "//chrome/browser/ash/system_web_apps/apps/camera_app",

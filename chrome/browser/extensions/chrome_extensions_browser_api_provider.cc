@@ -5,6 +5,7 @@
 #include "chrome/browser/extensions/chrome_extensions_browser_api_provider.h"
 
 #include "chrome/browser/extensions/api/generated_api_registration.h"
+#include "fydeos/extensions/browser/api/generated_api_registration.h"
 #include "extensions/browser/extension_function_registry.h"
 #include "extensions/buildflags/buildflags.h"
 
@@ -21,6 +22,8 @@ void ChromeExtensionsBrowserAPIProvider::RegisterExtensionFunctions(
     ExtensionFunctionRegistry* registry) {
   // Generated APIs from Chrome.
   api::ChromeGeneratedFunctionRegistry::RegisterAll(registry);
+
+  api::FydeOSGeneratedFunctionRegistry::RegisterAll(registry);
 }
 
 }  // namespace extensions

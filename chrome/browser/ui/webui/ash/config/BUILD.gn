@@ -23,6 +23,7 @@ static_library("config") {
     "//ash/webui/eche_app_ui",
     "//ash/webui/file_manager:file_manager_untrusted_ui",
     "//ash/webui/firmware_update_ui",
+    "//ash/webui/usb_imager_ui",
     "//ash/webui/focus_mode",
     "//ash/webui/graduation",
     "//ash/webui/growth_internals",

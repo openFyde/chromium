@@ -760,6 +760,9 @@ bool DiskInfo::InitializeFromResponse(dbus::Response* response) {
       dict.FindBool(cros_disks::kDeviceIsMediaAvailable).value_or(has_media_);
   on_boot_device_ = dict.FindBool(cros_disks::kDeviceIsOnBootDevice)
                         .value_or(on_boot_device_);
+  is_dual_boot_host_disk_ =
+      dict.FindBool(cros_disks::kDeviceIsDualBootHostDisk)
+          .value_or(is_dual_boot_host_disk_);
   on_removable_device_ = dict.FindBool(cros_disks::kDeviceIsOnRemovableDevice)
                              .value_or(on_removable_device_);
   is_virtual_ =

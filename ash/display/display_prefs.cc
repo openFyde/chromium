@@ -13,6 +13,7 @@
 #include "ash/constants/ash_switches.h"
 #include "ash/session/session_controller_impl.h"
 #include "ash/shell.h"
+#include "ash/wm/tablet_mode/tablet_mode_controller.h"
 #include "base/check_is_test.h"
 #include "base/command_line.h"
 #include "base/strings/string_number_conversions.h"
@@ -197,6 +198,9 @@ bool UserCanSaveDisplayPreference() {
 
   return *user_type == user_manager::UserType::kRegular ||
          *user_type == user_manager::UserType::kChild ||
+         *user_type == user_manager::UserType::kFlintAccount ||
+         *user_type == user_manager::UserType::kFydeAccount ||
+         *user_type == user_manager::UserType::kFydeChild ||
          *user_type == user_manager::UserType::kKioskChromeApp ||
          (*user_type == user_manager::UserType::kPublicAccount &&
           Shell::Get()->local_state()->GetBoolean(
@@ -449,8 +453,37 @@ void LoadDisplayTouchAssociations(PrefService* local_state) {
         std::forward_as_tuple(display_id));
   }
 
+  // Retrieve the displays that the user explicitly mapped touch devices to.
+  display::TouchDeviceManager::ActiveTouchAssociationMap user_pins;
+  for (const auto item : local_state->GetDict(prefs::kDisplayTouchUserPins)) {
+    const size_t separator = item.first.find('-');
+    if (separator == std::string::npos) {
+      continue;
+    }
+
+    uint32_t identifier_raw;
+    uint32_t secondary_id_raw;
+    if (!base::StringToUint(item.first.substr(0, separator), &identifier_raw) ||
+        !base::StringToUint(item.first.substr(separator + 1),
+                            &secondary_id_raw)) {
+      continue;
+    }
+
+    const std::string* value = item.second.GetIfString();
+    int64_t display_id;
+    if (!value || !base::StringToInt64(*value, &display_id)) {
+      continue;
+    }
+
+    user_pins.emplace(
+        std::piecewise_construct,
+        std::forward_as_tuple(identifier_raw, secondary_id_raw),
+        std::forward_as_tuple(display_id));
+  }
+
   GetDisplayManager()->touch_device_manager()->RegisterTouchAssociations(
       touch_associations, port_associations);
+  GetDisplayManager()->touch_device_manager()->RegisterUserPins(user_pins);
 }
 
 // Loads mirror info for each external display, the info will later be used to
@@ -778,6 +811,18 @@ void StoreDisplayTouchAssociations(PrefService* pref_service) {
     port_pref_data.Set(association.first.SecondaryIdToString(),
                        std::move(association_info_value));
   }
+
+  // Store the user pins. What display the user explicitly mapped a touch
+  // device connected to a particular port to.
+  ScopedDictPrefUpdate update_pins(pref_service, prefs::kDisplayTouchUserPins);
+  base::DictValue& pins_pref_data = update_pins.Get();
+  pins_pref_data.clear();
+
+  for (const auto& pin : touch_device_manager->user_pins()) {
+    pins_pref_data.Set(
+        pin.first.ToString() + "-" + pin.first.SecondaryIdToString(),
+        base::NumberToString(pin.second));
+  }
 }
 
 void ReportToPopularityMetricsAndStore(PrefService* pref_service) {
@@ -897,6 +942,7 @@ void DisplayPrefs::RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
   registry->RegisterDictionaryPref(prefs::kDisplayRotationLock);
   registry->RegisterDictionaryPref(prefs::kDisplayTouchAssociations);
   registry->RegisterDictionaryPref(prefs::kDisplayTouchPortAssociations);
+  registry->RegisterDictionaryPref(prefs::kDisplayTouchUserPins);
   registry->RegisterListPref(prefs::kExternalDisplayMirrorInfo);
   registry->RegisterDictionaryPref(prefs::kDisplayMixedMirrorModeParams);
   registry->RegisterBooleanPref(prefs::kAllowMGSToStoreDisplayProperties,
@@ -954,7 +1000,12 @@ void DisplayPrefs::MaybeStoreDisplayPrefs() {
   // Don't save certain display properties when in tablet mode, so if
   // the device is rebooted in clamshell mode, it won't have an unexpected
   // mirroring layout. https://crbug.com/733092.
-  if (!display::Screen::Get()->InTabletMode()) {
+  // Tablet mode forced through the command line or the FydeOS tablet/laptop
+  // switch is an exception: the device boots back into tablet mode, so the
+  // layout has to be stored here or the user's choice is lost on every reboot.
+  if (!display::Screen::Get()->InTabletMode() ||
+      switches::IsTabletModeForcedByCommandLine() ||
+      Shell::Get()->tablet_mode_controller()->IsInFydeForceOnMode()) {
     StoreCurrentDisplayLayoutPrefs(local_state_);
     StoreExternalDisplayMirrorInfo(local_state_);
     StoreCurrentDisplayMixedMirrorModeParams(local_state_);

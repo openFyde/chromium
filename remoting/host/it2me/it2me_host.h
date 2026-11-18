@@ -57,7 +57,9 @@ class It2MeHost : public base::RefCountedThreadSafe<It2MeHost>,
     ~DeferredConnectContext();
 
     std::unique_ptr<RegisterSupportHostRequest> register_request;
-    std::unique_ptr<FtlSignalStrategy> signal_strategy;
+    // FydeOS: widened from FtlSignalStrategy so the delegated XMPP signaling
+    // flow can inject a DelegatingSignalStrategy.
+    std::unique_ptr<SignalStrategy> signal_strategy;
 
     // `signaling_token_getter_` is used for signaling, which may require a
     // non-CRD token scope, while `api_token_getter_` is used for all other
@@ -238,7 +240,7 @@ class It2MeHost : public base::RefCountedThreadSafe<It2MeHost>,
   // Caller supplied fields.
   std::unique_ptr<ChromotingHostContext> host_context_;
   base::WeakPtr<It2MeHost::Observer> observer_;
-  std::unique_ptr<FtlSignalStrategy> signal_strategy_;
+  std::unique_ptr<SignalStrategy> signal_strategy_;
   std::unique_ptr<FtlSignalingConnector> ftl_signaling_connector_;
   std::unique_ptr<OAuthTokenGetter> api_token_getter_;
 

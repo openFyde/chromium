@@ -1150,6 +1150,11 @@ bool IsTabletFormFactor() {
       kEnableTabletFormFactor);
 }
 
+bool IsTabletModeForcedByCommandLine() {
+  return base::CommandLine::ForCurrentProcess()->GetSwitchValueASCII(
+             kAshUiMode) == kAshUiModeTablet;
+}
+
 bool ShouldMultideviceScreenBeSkippedForTesting() {
   return base::CommandLine::ForCurrentProcess()->HasSwitch(
       kSkipMultideviceScreenForTesting);

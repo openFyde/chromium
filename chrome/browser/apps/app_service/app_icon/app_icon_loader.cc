@@ -869,7 +869,8 @@ void AppIconLoader::OnGetArcAppCompressedIconData(
   // done by the ARC side for the adaptive icon if missing the foreground and
   // background icon data.
   iv->compressed = std::move(icon->icon_png_data.value());
-  if (icon->is_adaptive_icon) {
+  if (icon->is_adaptive_icon && icon->foreground_icon_png_data.has_value() &&
+      icon->background_icon_png_data.has_value()) {
     // For the adaptive icon, save the foreground and background icon data.
     iv->foreground_icon_png_data =
         std::move(icon->foreground_icon_png_data.value());

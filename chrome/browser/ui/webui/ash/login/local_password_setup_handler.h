@@ -23,7 +23,8 @@ class LocalPasswordSetupView {
 
   virtual void Show(const std::string& auth_token,
                     bool can_go_back,
-                    bool is_recovery_flow) = 0;
+                    bool is_recovery_flow,
+                    bool is_fyde_profile) = 0;
   virtual void ShowLocalPasswordSetupFailure() = 0;
   virtual base::WeakPtr<LocalPasswordSetupView> AsWeakPtr() = 0;
 };
@@ -45,7 +46,8 @@ class LocalPasswordSetupHandler final : public BaseScreenHandler,
   // LocalPasswordSetupView:
   void Show(const std::string& auth_token,
             bool can_go_back,
-            bool is_recovery_flow) override;
+            bool is_recovery_flow,
+            bool is_fyde_profile) override;
   void ShowLocalPasswordSetupFailure() override;
   base::WeakPtr<LocalPasswordSetupView> AsWeakPtr() override;
 

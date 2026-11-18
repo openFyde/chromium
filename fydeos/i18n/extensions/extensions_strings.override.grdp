@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- override extensions/strings/extensions_strings.grd -->
+<grit-part>
+
+  <if expr="openfyde">
+    <message name="IDS_EXTENSION_INSTALL_KIOSK_MODE_ONLY" desc="Error displayed during installation of an app with 'kiosk_only' attribute but user is not in Chrome OS kiosk mode.">
+      App with 'kiosk_only' manifest attribute must be installed in openFyde kiosk mode
+    </message>
+  </if>
+  <if expr="not openfyde">
+    <message name="IDS_EXTENSION_INSTALL_KIOSK_MODE_ONLY" desc="Error displayed during installation of an app with 'kiosk_only' attribute but user is not in Chrome OS kiosk mode.">
+      App with 'kiosk_only' manifest attribute must be installed in FydeOS kiosk mode
+    </message>
+  </if>
+  <message name="IDS_EXTENSION_WEB_STORE_TITLE" desc="Text for the Chrome Web Store">
+    App Store
+  </message>
+
+</grit-part>

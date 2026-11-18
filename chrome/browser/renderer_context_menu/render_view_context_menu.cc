@@ -344,6 +344,7 @@
 #include "chrome/browser/ash/arc/intent_helper/arc_intent_helper_mojo_ash.h"
 #include "chrome/browser/ash/boca/on_task/on_task_locked_controller.h"
 #include "chrome/browser/ash/input_method/editor_mediator.h"
+#include "chrome/browser/ash/fydeos_ai/ask_fydeos_ai_launcher.h"
 #include "chrome/browser/chromeos/arc/open_with_menu.h"
 #include "chrome/browser/chromeos/arc/start_smart_selection_action_menu.h"
 #include "chrome/browser/chromeos/policy/dlp/dlp_rules_manager.h"
@@ -616,13 +617,14 @@ const std::map<int, int>& GetIdcToUmaMap(UmaEnumIdLookupType type) {
        {IDC_CONTENT_CONTEXT_LISTEN_TO_THIS_PAGE, 164},
        {IDC_CONTENT_CONTEXT_DICTATION, 165},
        {IDC_CONTENT_CONTEXT_ADD_LINK_TO_READING_LIST, 166},
+       {IDC_CONTENT_CONTEXT_ASK_FYDEOS_AI, 167},
        // To add new items:
        //   - Add one more line above this comment block, using the UMA value
        //     from the line below this comment block.
        //   - Increment the UMA value in that latter line.
        //   - Add the new item to the RenderViewContextMenuItem enum in
        //     tools/metrics/histograms/metadata/ui/enums.xml.
-       {0, 167}});
+       {0, 168}});
   // LINT.ThenChange(//tools/metrics/histograms/metadata/ui/enums.xml:RenderViewContextMenuItem)
 
   // LINT.IfChange(ContextMenuOptionDesktop)
@@ -2854,6 +2856,14 @@ void RenderViewContextMenu::AppendSearchProvider() {
                                      printable_selection_text));
     }
   }
+
+#if BUILDFLAG(IS_CHROMEOS)
+  if (ash::IsAskFydeOSAIAvailable(GetProfile())) {
+    menu_model_.AddItem(
+        IDC_CONTENT_CONTEXT_ASK_FYDEOS_AI,
+        l10n_util::GetStringUTF16(IDS_CONTENT_CONTEXT_ASK_FYDEOS_AI));
+  }
+#endif
 }
 
 void RenderViewContextMenu::AppendSpellingAndSearchSuggestionItems() {
@@ -3439,6 +3449,11 @@ bool RenderViewContextMenu::IsCommandIdEnabled(int id) const {
     case IDC_CONTENT_CONTEXT_GOTOURL:
       return navigation_allowed &&
              IsOpenLinkAllowedByDlp(selection_navigation_url_);
+
+#if BUILDFLAG(IS_CHROMEOS)
+    case IDC_CONTENT_CONTEXT_ASK_FYDEOS_AI:
+      return ash::IsAskFydeOSAIAvailable(GetProfile());
+#endif
 
     case IDC_SPELLPANEL_TOGGLE:
     case IDC_CONTENT_CONTEXT_LANGUAGE_SETTINGS:
@@ -4026,6 +4041,12 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
               ui::PAGE_TRANSITION_LINK);
       break;
     }
+
+#if BUILDFLAG(IS_CHROMEOS)
+    case IDC_CONTENT_CONTEXT_ASK_FYDEOS_AI:
+      ash::LaunchAskFydeOSAI(GetProfile(), params_.selection_text);
+      break;
+#endif
 
     case IDC_CONTENT_CONTEXT_LANGUAGE_SETTINGS:
       ExecLanguageSettings(event_flags);

@@ -86,6 +86,38 @@ class FileManagerPrivateRemoveMountFunction : public LoggedExtensionFunction {
   void OnSshFsUnmounted(bool ok);
 };
 
+// Implements chrome.fileManagerPrivate.getDualBootDisks method.
+// Returns the list of unmounted FydeOS dual-boot host disk partitions.
+class FileManagerPrivateGetDualBootDisksFunction
+    : public LoggedExtensionFunction {
+ public:
+  DECLARE_EXTENSION_FUNCTION("fileManagerPrivate.getDualBootDisks",
+                             FILEMANAGERPRIVATE_GETDUALBOOTDISKS)
+
+ protected:
+  ~FileManagerPrivateGetDualBootDisksFunction() override = default;
+
+  // ExtensionFunction overrides.
+  ResponseAction Run() override;
+};
+
+// Implements chrome.fileManagerPrivate.mountDualBootDisk method.
+// Mounts a FydeOS dual-boot host disk partition (block device) on user request.
+class FileManagerPrivateMountDualBootDiskFunction
+    : public LoggedExtensionFunction {
+ public:
+  DECLARE_EXTENSION_FUNCTION("fileManagerPrivate.mountDualBootDisk",
+                             FILEMANAGERPRIVATE_MOUNTDUALBOOTDISK)
+
+ protected:
+  ~FileManagerPrivateMountDualBootDiskFunction() override = default;
+
+  // ExtensionFunction overrides.
+  ResponseAction Run() override;
+
+  void OnMountComplete(ash::MountError error);
+};
+
 // Implements chrome.fileManagerPrivate.getVolumeMetadataList method.
 class FileManagerPrivateGetVolumeMetadataListFunction
     : public LoggedExtensionFunction {

@@ -47,6 +47,10 @@
 #include "remoting/protocol/ice_config.h"
 #include "remoting/signaling/ftl_signal_strategy.h"
 #include "remoting/signaling/ftl_support_host_device_id_provider.h"
+#include "remoting/host/xmpp_register_support_host_request.h"
+#include "remoting/signaling/delegating_signal_strategy.h"
+#include "remoting/signaling/signaling_address.h"
+#include "remoting/signaling/xmpp_constants.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
 
 #if BUILDFLAG(IS_WIN)
@@ -137,6 +141,9 @@ CreateNativeSignalingDeferredConnectContext(
   return connection_context;
 }
 
+constexpr char kAnonymousUserName[] = "anonymous_user";
+constexpr char kDirectoryBotJidValue[] = "remoting@bot.talk.google.com";
+
 }  // namespace
 
 It2MeNativeMessagingHost::It2MeNativeMessagingHost(
@@ -196,6 +203,8 @@ void It2MeNativeMessagingHost::OnMessage(const std::string& message) {
     ProcessDisconnect(std::move(request), std::move(*response));
   } else if (type == kUpdateAccessTokensMessage) {
     ProcessUpdateAccessTokens(std::move(request), std::move(*response));
+  } else if (type == "incomingIq") {
+    ProcessIncomingIq(std::move(request), std::move(*response));
   } else {
     LOG(ERROR) << "Unsupported request type: " << type;
     SendErrorAndExit(std::move(request), ErrorCode::INCOMPATIBLE_PROTOCOL);
@@ -226,6 +235,7 @@ void It2MeNativeMessagingHost::ProcessHello(base::DictValue message,
 
   base::ListValue features;
   features.Append(kFeatureAccessTokenAuth);
+  features.Append("delegatedSignaling");
   features.Append(kFeatureAuthorizedHelper);
 
   ProcessNativeMessageHelloResponse(response, std::move(features));
@@ -302,8 +312,47 @@ void It2MeNativeMessagingHost::ProcessConnect(base::DictValue message,
   bool is_enterprise_admin_user = enterprise_params_.has_value();
 #endif
 
+  bool use_signaling_proxy =
+      message.FindBool("useSignalingProxy").value_or(false);
+
   It2MeHost::CreateDeferredConnectContext create_connection_context;
-  if (!username.empty()) {
+  if (use_signaling_proxy) {
+    if (username.empty()) {
+      username = kAnonymousUserName;
+    }
+    std::string access_token = ExtractAccessToken(message);
+    signaling_token_getter_.set_username(username);
+    signaling_token_getter_.set_access_token(access_token);
+    api_token_getter_.set_username(username);
+    api_token_getter_.set_access_token(access_token);
+
+    auto signal_strategy = CreateDelegatedSignalStrategy(message);
+    if (signal_strategy) {
+      create_connection_context = base::BindOnce(
+          [](std::unique_ptr<SignalStrategy> strategy,
+             scoped_refptr<base::SequencedTaskRunner> task_runner,
+             base::WeakPtr<OAuthTokenGetter> signaling_token_getter,
+             base::WeakPtr<OAuthTokenGetter> api_token_getter,
+             ChromotingHostContext* context) {
+            auto ctx =
+                std::make_unique<It2MeHost::DeferredConnectContext>();
+            ctx->register_request =
+                std::make_unique<XmppRegisterSupportHostRequest>(
+                    kDirectoryBotJidValue);
+            ctx->signal_strategy = std::move(strategy);
+            ctx->signaling_token_getter =
+                std::make_unique<OAuthTokenGetterProxy>(
+                    signaling_token_getter, task_runner);
+            ctx->api_token_getter =
+                std::make_unique<OAuthTokenGetterProxy>(
+                    api_token_getter, task_runner);
+            return ctx;
+          },
+          std::move(signal_strategy), task_runner(),
+          signaling_token_getter_.GetWeakPtr(),
+          api_token_getter_.GetWeakPtr());
+    }
+  } else if (!username.empty()) {
     signaling_token_getter_.set_username(username);
     api_token_getter_.set_username(username);
     std::string* signaling_access_token =
@@ -550,6 +599,49 @@ void It2MeNativeMessagingHost::OnClientAuthenticated(
 scoped_refptr<base::SingleThreadTaskRunner>
 It2MeNativeMessagingHost::task_runner() const {
   return host_context_->ui_task_runner();
+}
+
+void It2MeNativeMessagingHost::ProcessIncomingIq(base::DictValue message,
+                                                base::DictValue response) {
+  DCHECK(task_runner()->BelongsToCurrentThread());
+
+  if (incoming_message_callback_) {
+    const std::string* iq = message.FindString("iq");
+    if (iq) {
+      incoming_message_callback_.Run(*iq);
+    }
+  }
+
+  SendMessageToClient(std::move(response));
+}
+
+void It2MeNativeMessagingHost::SendOutgoingIq(const std::string& iq) {
+  DCHECK(task_runner()->BelongsToCurrentThread());
+
+  base::DictValue message;
+  message.Set(kMessageType, "sendOutgoingIq");
+  message.Set("iq", iq);
+  SendMessageToClient(std::move(message));
+}
+
+std::unique_ptr<SignalStrategy>
+It2MeNativeMessagingHost::CreateDelegatedSignalStrategy(
+    const base::DictValue& message) {
+  const std::string* local_jid = message.FindString("localJid");
+  if (!local_jid || local_jid->empty()) {
+    LOG(ERROR) << "'localJid' not found in connect message.";
+    return nullptr;
+  }
+
+  auto signal_strategy = std::make_unique<DelegatingSignalStrategy>(
+      SignalingAddress(*local_jid),
+      host_context_->network_task_runner(),
+      base::BindRepeating(&It2MeNativeMessagingHost::SendOutgoingIq,
+                          weak_ptr_));
+
+  incoming_message_callback_ = signal_strategy->GetIncomingMessageCallback();
+
+  return signal_strategy;
 }
 
 /* static */

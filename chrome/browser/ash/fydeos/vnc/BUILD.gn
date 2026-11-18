@@ -1,0 +1,66 @@
+# Copyright 2026 The FydeOS Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+import("//build/config/chromeos/ui_mode.gni")
+
+assert(is_chromeos)
+
+static_library("vnc") {
+  sources = [
+    "display_switch_controller.cc",
+    "display_switch_controller.h",
+    "display_switch_view.cc",
+    "display_switch_view.h",
+    "frame_sink_capture_service.cc",
+    "frame_sink_capture_service.h",
+    "fydeos_vnc_service.cc",
+    "fydeos_vnc_service.h",
+    "input_injection_service.cc",
+    "input_injection_service.h",
+    "vnc_pref_bridge.cc",
+    "vnc_pref_bridge.h",
+  ]
+
+  public_deps = [
+    "//chrome/browser/ash/fydeos/vnc/public/mojom",
+  ]
+
+  deps = [
+    "//ash",
+    "//ash/constants",
+    "//ash/public/cpp",
+    "//base",
+    "//chrome/app:generated_resources",
+    "//chrome/app:generated_resources_grit",
+    "//chrome/browser:browser_process",
+    "//chromeos/ash/components/dbus",
+    "//components/prefs",
+    "//components/session_manager/core",
+    "//components/vector_icons",
+    "//components/viz/host",
+    "//content/public/browser",
+    "//dbus",
+    "//fydeos/prefs",
+    "//media",
+    "//media/capture/mojom:video_capture",
+    "//mojo/public/cpp/bindings",
+    "//services/viz/privileged/mojom/compositing",
+    "//ui/aura",
+    "//ui/base",
+    "//ui/base/clipboard",
+    "//ui/base/ime",
+    "//ui/chromeos/styles:cros_tokens_color_mappings",
+    "//ui/compositor",
+    "//ui/display",
+    "//ui/display/manager",
+    "//ui/events",
+    "//ui/gfx/geometry",
+    "//ui/menus",
+    "//ui/message_center",
+    "//ui/message_center/public/cpp",
+    "//ui/ozone",
+    "//ui/views",
+    "//ui/wm/public",
+  ]
+}

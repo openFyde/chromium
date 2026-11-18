@@ -224,6 +224,8 @@ EnumTraits<mojom_accelerator_action, ash::AcceleratorAction>::ToMojom(
       return mojom_accelerator_action::kToggleCapsLock;
     case ash::AcceleratorAction::kToggleClipboardHistory:
       return mojom_accelerator_action::kToggleClipboardHistory;
+    case ash::AcceleratorAction::kToggleFydeosAssistant:
+      return mojom_accelerator_action::kToggleFydeosAssistant;
     case ash::AcceleratorAction::kToggleDockedMagnifier:
       return mojom_accelerator_action::kToggleDockedMagnifier;
     case ash::AcceleratorAction::kToggleFloating:
@@ -579,6 +581,8 @@ EnumTraits<mojom_accelerator_action, ash::AcceleratorAction>::FromMojom(
       return ash::AcceleratorAction::kToggleCapsLock;
     case mojom_accelerator_action::kToggleClipboardHistory:
       return ash::AcceleratorAction::kToggleClipboardHistory;
+    case mojom_accelerator_action::kToggleFydeosAssistant:
+      return ash::AcceleratorAction::kToggleFydeosAssistant;
     case mojom_accelerator_action::kToggleDockedMagnifier:
       return ash::AcceleratorAction::kToggleDockedMagnifier;
     case mojom_accelerator_action::kToggleFloating:

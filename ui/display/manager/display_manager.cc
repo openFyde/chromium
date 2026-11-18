@@ -1817,10 +1817,11 @@ void DisplayManager::SetTouchCalibrationData(
     const gfx::Size& display_bounds,
     const ui::TouchscreenDevice& touchdevice,
     bool apply_spatial_calibration) {
-  // We do not proceed with setting the calibration and association if the
-  // touch device identified by |touch_device_identifier| is an internal touch
-  // device.
-  if (touchdevice.type == ui::InputDeviceType::INPUT_DEVICE_INTERNAL) {
+  // Spatial calibration is not offered for an internal touch device, but the
+  // mapping flow has to be able to bind one to any display, since a device may
+  // be typed as internal while belonging to an external panel.
+  if (touchdevice.type == ui::InputDeviceType::INPUT_DEVICE_INTERNAL &&
+      apply_spatial_calibration) {
     return;
   }
 
@@ -1839,6 +1840,7 @@ void DisplayManager::SetTouchCalibrationData(
                                                    calibration_data);
   } else {
     touch_device_manager_->AddTouchAssociation(touchdevice, display_id);
+    touch_device_manager_->AddUserPin(touchdevice, display_id);
   }
 
   DisplayInfoList display_info_list;
@@ -2463,6 +2465,7 @@ Display DisplayManager::CreateDisplayFromDisplayInfoById(int64_t id) {
   new_display.SetColorSpaces(display_info.display_color_spaces());
   new_display.set_display_frequency(display_info.refresh_rate());
   new_display.set_label(display_info.name());
+  new_display.set_edid_display_id(display_info.edid_display_id());
   new_display.set_detected(display_info.detected());
 
   constexpr uint32_t kNormalBitDepthNumBitsPerChannel = 8u;

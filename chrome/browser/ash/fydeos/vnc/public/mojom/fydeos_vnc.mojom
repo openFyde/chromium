@@ -1,0 +1,111 @@
+// Copyright 2026 The FydeOS Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+//
+// NOTE: This mojom exists in two places and MUST stay in sync:
+//   Chromium: chrome/browser/ash/fydeos/vnc/public/mojom/
+//   ChromeOS: src/platform2/fydeos-vnc/mojo/
+
+module fydeos.vnc.mojom;
+
+struct DisplayInfo {
+  int64 id;
+  string name;
+  uint32 width;
+  uint32 height;
+  bool is_primary;
+};
+
+enum StartCaptureResult {
+  kOk = 0,
+  kDisplayNotFound = 1,
+  kInternalError = 2,
+};
+
+struct DamageRect {
+  uint32 x;
+  uint32 y;
+  uint32 w;
+  uint32 h;
+};
+
+// Daemon implements this; Chrome (via FrameSinkCaptureService) calls back
+// for each captured frame.
+//
+// Params must stay flat (no nested struct): the chromium and platform2
+// mojom generators lay out nested structs differently.
+// |buffer| is a raw shared-memory handle of exactly |size_bytes|;
+// pixels are BGRA, |stride| bytes per row, |height| rows. Empty damage
+// list = full frame. Consumer must finish reading before returning.
+interface FrameConsumer {
+  OnFrameCaptured(handle<shared_buffer> buffer,
+                  uint64 size_bytes,
+                  uint32 width,
+                  uint32 height,
+                  uint32 stride,
+                  int64 timestamp_us,
+                  array<DamageRect> damage);
+  // Sent when Chrome side stops the stream (display unplugged, error).
+  OnStopped();
+};
+
+// Implemented in the daemon; Chrome pushes the full display list on every
+// display add/remove/metrics change, and once immediately after
+// AddDisplayObserver so the daemon can seed its cache.
+interface DisplayObserver {
+  OnDisplaysChanged(array<DisplayInfo> displays);
+};
+
+// Implemented in the daemon; Chrome pushes the device (Ash) clipboard
+// text whenever it changes (device → viewer direction). Text-only;
+// clipboard content marked confidential by its originator (password
+// managers) is never pushed.
+interface ClipboardObserver {
+  OnClipboardChanged(string utf8);
+};
+
+// Aggregator handed to the daemon by the bootstrap call.
+interface FydeosVncService {
+  BindFrameSinkCaptureService(
+      pending_receiver<FrameSinkCaptureService> receiver);
+  BindInputInjectionService(
+      pending_receiver<InputInjectionService> receiver);
+};
+
+// Implemented in Chrome, called from the daemon. Captures display frames
+// via viz::ClientFrameSinkVideoCapturer, one stream per display.
+interface FrameSinkCaptureService {
+  GetDisplays() => (array<DisplayInfo> displays);
+  StartCapture(int64 display_id, pending_remote<FrameConsumer> consumer)
+      => (StartCaptureResult result);
+  StopCapture(int64 display_id);
+  // Registers an observer for display hotplug/metrics changes. The current
+  // list is pushed immediately upon registration.
+  AddDisplayObserver(pending_remote<DisplayObserver> observer);
+  // Daemon → Chrome: whether at least one authenticated VNC client is
+  // connected. Drives Chrome-side UI (the floating display switcher is
+  // only shown while someone is actually viewing).
+  SetVncClientsPresent(bool present);
+};
+
+// Implemented in Chrome, called from the daemon.
+//
+// |evdev_code| is a Linux input event code (KEY_* from
+// <linux/input-event-codes.h>). The daemon maps the wire-level RFB X11
+// keysym to a KEY_* via libxkbcommon before sending; Chrome converts to
+// ui::DomCode and feeds the Ash event pipeline.
+interface InputInjectionService {
+  InjectKey(uint32 evdev_code, bool down);
+  // |x|,|y| are display-local pixel coordinates of |display_id| (0 =
+  // primary). Chrome offsets them by the display's native origin to get
+  // the global screen coordinates SystemInputInjector expects.
+  InjectPointer(int32 x, int32 y, uint8 button_mask, int8 wheel_delta,
+                int64 display_id);
+  // Clipboard / Unicode text injection into the focused text field.
+  InjectText(string utf8);
+  // Registers an observer for device-side clipboard changes (device →
+  // viewer direction). Chrome reads the changed clipboard text and
+  // pushes it; registration must be renewed after a Chrome restart
+  // (the old pipe goes down with the old process).
+  AddClipboardObserver(pending_remote<ClipboardObserver> observer);
+};

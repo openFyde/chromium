@@ -29,7 +29,7 @@
         <include name="IDR_SOUND_STARTUP_WAV" file="../resources/internal/sounds/startup.wav" type="BINDATA" />
       </then>
       <else>
-        <include name="IDR_SOUND_STARTUP_WAV" file="../resources/public/sounds/startup.wav" type="BINDATA" />
+        <include name="IDR_SOUND_STARTUP_WAV" file="../../../fydeos/resources/chromeos/sounds/startup.wav" type="BINDATA" />
       </else>
     </if>
 </grit-part>

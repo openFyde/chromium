@@ -8520,6 +8520,21 @@ const FeatureEntry kFeatureEntries[] = {
      flag_descriptions::kTetheringExperimentalFunctionalityDescription, kOsCrOS,
      FEATURE_VALUE_TYPE(ash::features::kTetheringExperimentalFunctionality)},
 
+    {"enable-fydeos-ai",
+     flag_descriptions::kFydeOsAIName,
+     flag_descriptions::kFydeOsAIDescription, kOsCrOS,
+     FEATURE_VALUE_TYPE(ash::features::kFydeAssistant)},
+
+    {"text-editor-app",
+     flag_descriptions::kTextEditorAppName,
+     flag_descriptions::kTextEditorAppDescription, kOsCrOS,
+     FEATURE_VALUE_TYPE(ash::features::kTextEditorApp)},
+
+    {"usb-imager-app",
+     flag_descriptions::kUsbImagerAppName,
+     flag_descriptions::kUsbImagerAppDescription, kOsCrOS,
+     FEATURE_VALUE_TYPE(ash::features::kUsbImagerApp)},
+
     {"dynamic-search-update-animation",
      flag_descriptions::kDynamicSearchUpdateAnimationName,
      flag_descriptions::kDynamicSearchUpdateAnimationDescription, kOsCrOS,

@@ -291,6 +291,8 @@ void OnLocalStatePrefsLoaded();
 #include "components/os_crypt/async/common/encryptor.h"
 #endif
 
+#include "fydeos/prefs/fydeos_prefs.h"
+
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
 // How often to check if the persistent instance of Chrome needs to restart
 // to install an update.
@@ -1068,6 +1070,10 @@ void BrowserProcessImpl::CreateDevToolsProtocolHandler() {
       break;
   }
 #endif
+
+  // ---***FYDEOS BEGIN***---
+  fydeos::prefs::KeepCurrentPrefs(local_state());
+  // ---***FYDEOS END***---
 }
 
 void BrowserProcessImpl::CreateDevToolsAutoOpener() {

@@ -24,6 +24,11 @@ ts_library("build_ts") {
     # dependency to CrOS-only UIs (to reduce coupling between Desktop and CrOS
     # and reduce the maintenance burden for the Desktop WebUI team).
 
+    # FydeOS: built-in Text editor SWA (CrOS-only) intentionally uses Lit.
+    "//ash/webui/text_editor_ui/resources:build_ts",
+    # FydeOS: USB Imager SWA (CrOS-only) intentionally uses Lit.
+    "//ash/webui/usb_imager_ui/resources:build_ts",
+
     "//chrome/browser/resources/about_sys:build_ts",
     "//chrome/browser/resources/access_code_cast:build_ts",
     "//chrome/browser/resources/actor_overlay:build_ts",

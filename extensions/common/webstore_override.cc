@@ -21,6 +21,7 @@
 #include "extensions/common/switches.h"
 #include "url/gurl.h"
 #include "url/origin.h"
+#include "url/url_constants.h"
 
 namespace {
 
@@ -70,11 +71,6 @@ bool AreWebstoreFeaturesAvailable(const std::string& api_full_name,
     return GURL(override_url_str);
   }());
 
-  if (!override_url->is_valid()) {
-    // No override URL was specified. Early out.
-    return false;
-  }
-
   if (extension) {
     return false;
   }
@@ -82,6 +78,25 @@ bool AreWebstoreFeaturesAvailable(const std::string& api_full_name,
     return false;
   }
   if (!std::ranges::contains(kWebstoreOverrideFeatureList, api_full_name)) {
+    return false;
+  }
+
+  // ---***FYDEOS BEGIN***---
+  // The FydeOS Store is a PWA that installs extensions via webstorePrivate from
+  // its own page. beginInstallWithManifest3 needs a WebContents to anchor the
+  // install dialog: the PWA page has one, but the system-controller MV3 service
+  // worker does not (GetSenderWebContents() is null -> kUserCancelled). Trust
+  // the FydeOS app-store origins here so the PWA page is granted
+  // webstorePrivate/management without an --apps-gallery-url startup flag (which
+  // would also repoint webstore_base_url_).
+  if (url.SchemeIs(url::kHttpsScheme) &&
+      (url.DomainIs("appstore.fydeos.io") || url.DomainIs("appstore.fydeos.com"))) {
+    return true;
+  }
+  // ---***FYDEOS END***---
+
+  if (!override_url->is_valid()) {
+    // No override URL was specified. Early out.
     return false;
   }
 

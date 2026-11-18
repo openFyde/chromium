@@ -190,6 +190,7 @@ Style notes:
     <file path="strings/ash_strings_zh-HK.xtb" lang="zh-HK" />
     <file path="strings/ash_strings_zh-TW.xtb" lang="zh-TW" />
     <file path="strings/ash_strings_zu.xtb" lang="zu" />
+    <file path="../fydeos/i18n/ash/strings/ash_strings_zh-CN.xtb" lang="zh-CN" />
   </translations>
   <release seq="1">
     <messages fallback_to_english="true">
@@ -9198,6 +9199,77 @@ To shut down the device, press and hold the power button on the device again.
         Crostini is not installed. Please install Crostini to view credits.
       </message>
 
+      <!-- Linux application uninstaller messages -->
+      <message name="IDS_CROSTINI_APPLICATION_UNINSTALL_CONFIRM_TITLE" desc="Title of the Crostini application uninstaller, a confirmation dialog for uninstalling a Linux application.">
+        Uninstall app?
+      </message>
+      <message name="IDS_CROSTINI_APPLICATION_UNINSTALL_CONFIRM_BODY" desc="Description for the Crostini application uninstaller, a confirmation dialog for uninstalling a Linux application.">
+        Data associated with this app may be removed from this device.
+      </message>
+      <message name="IDS_CROSTINI_APPLICATION_UNINSTALL_UNINSTALL_BUTTON" desc="Label for the button in the Linux application uninstaller dialog to uninstall the application">
+        Uninstall
+      </message>
+      <message name="IDS_CROSTINI_APPLICATION_UNINSTALL_NOTIFICATION_DISPLAY_SOURCE" desc="Source of the Notification for Linux application uninstallation.">
+        Linux uninstaller
+      </message>
+      <message name="IDS_CROSTINI_APPLICATION_UNINSTALL_NOTIFICATION_QUEUED_TITLE" desc="Title of the Notification when an Linux application is queued waiting for other operations to finish.">
+        <ph name="LINUX_APP_NAME">$1<ex>GIMP</ex></ph>
+      </message>
+      <message name="IDS_CROSTINI_APPLICATION_UNINSTALL_NOTIFICATION_QUEUED_MESSAGE" desc="Message of the Notification when an Linux application is queued waiting for other operations to finish.">
+        Uninstall pending
+      </message>
+      <message name="IDS_CROSTINI_APPLICATION_UNINSTALL_NOTIFICATION_IN_PROGRESS_TITLE" desc="Title of the Notification for an in-progress Linux application uninstallation.">
+        Uninstalling <ph name="LINUX_APP_NAME">$1<ex>GIMP</ex></ph>...
+      </message>
+      <message name="IDS_CROSTINI_APPLICATION_UNINSTALL_NOTIFICATION_COMPLETED_TITLE" desc="Title of the Notification for Linux application uninstallation once uninstallation has completed successfully.">
+        <ph name="LINUX_APP_NAME">$1<ex>GIMP</ex></ph>
+      </message>
+      <message name="IDS_CROSTINI_APPLICATION_UNINSTALL_NOTIFICATION_COMPLETED_MESSAGE" desc="Message of the Notification for Linux application uninstallation once uninstallation has completed successfully.">
+        Uninstall complete
+      </message>
+      <message name="IDS_CROSTINI_APPLICATION_UNINSTALL_NOTIFICATION_ERROR_TITLE" desc="Title of the Notification for Linux application uninstallation when there is an error during uninstallation.">
+        <ph name="LINUX_APP_NAME">$1<ex>GIMP</ex></ph>
+      </message>
+      <message name="IDS_CROSTINI_APPLICATION_UNINSTALL_NOTIFICATION_ERROR_MESSAGE" desc="Message in the Notification for Linux application uninstallation when there is an error during uninstallation.">
+        An error occurred during uninstallation. Please uninstall through the Terminal.
+      </message>
+
+
+      <!-- Linux install package messages -->
+      <message name="IDS_CROSTINI_PACKAGE_INSTALL_NOTIFICATION_DISPLAY_SOURCE" desc="Source of the Notification for Linux package installation.">
+        Linux installer
+      </message>
+      <message name="IDS_CROSTINI_PACKAGE_INSTALL_NOTIFICATION_QUEUED_TITLE" desc="Title of the Notification when an Linux application is queued waiting for other operations to finish.">
+        Install pending
+      </message>
+      <message name="IDS_CROSTINI_PACKAGE_INSTALL_NOTIFICATION_IN_PROGRESS_TITLE" desc="Title of the Notification for an in-progress Linux package installation.">
+        Installation in progress
+      </message>
+      <message name="IDS_CROSTINI_PACKAGE_INSTALL_NOTIFICATION_COMPLETED_TITLE" desc="Title of the Notification for Linux package installation once installation has completed successfully.">
+        Installation complete
+      </message>
+      <message name="IDS_CROSTINI_PACKAGE_INSTALL_NOTIFICATION_COMPLETED_MESSAGE" desc="Message in the Notification for Linux package installation once installation has completed successfully.">
+        App is available in your terminal. There may also be an icon in your Launcher.
+      </message>
+      <message name="IDS_CROSTINI_PACKAGE_INSTALL_NOTIFICATION_COMPLETED_BUTTON" desc="Button text in the Notification for Linux package installation once installation has completed successfully.">
+        Launch
+      </message>
+      <message name="IDS_CROSTINI_PACKAGE_INSTALL_NOTIFICATION_ERROR_TITLE" desc="Title of the Notification for Linux package installation when there is an error during installation.">
+        Error while installing
+      </message>
+      <message name="IDS_CROSTINI_PACKAGE_INSTALL_NOTIFICATION_ERROR_MESSAGE" desc="Message in the Notification for Linux package installation when there is an error during installation.">
+        An error occurred during installation of your Linux application. Click on the notification for details.
+      </message>
+
+      <!-- Linux package installation failure messages -->
+      <message name="IDS_CROSTINI_PACKAGE_INSTALL_FAILURE_VIEW_TITLE" desc="Title of the crostini package-install-failure dialog, which shows detailed error messages when installing .deb packages.">
+        Error installing Linux application
+      </message>
+      <message name="IDS_CROSTINI_PACKAGE_INSTALL_FAILURE_VIEW_MESSAGE" desc="Message displayed to the user in the package-install-failure dialog.">
+        An error occurred during installation of your Linux application.
+      </message>
+
+
       <!-- Linux windows force closing messages -->
       <message name="IDS_CROSTINI_FORCE_CLOSE_TITLE_UNKNOWN" desc="Title of the crostini force-close dialog, which is used to destroy windows which are not responding. This version is used when we don't know which app is not responding.">
         Application not responding.
@@ -10290,6 +10362,10 @@ To shut down the device, press and hold the power button on the device again.
       <message name="IDS_UPDATE_REQUIRED_EOL_SEE_DETAILS" desc="The button text of the notification dialog which can be clicked to view return instructions from the admin on the settings page.">
         See Details
       </message>
-    </messages>
+
+      <part file="../fydeos/i18n/ash/ash_strings.override.grdp" />
+      <part file="../fydeos/i18n/ash/ash_strings.grdp" />
+
+     </messages>
   </release>
 </grit>

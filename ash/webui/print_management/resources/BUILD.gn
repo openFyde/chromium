@@ -17,7 +17,7 @@ build_webui("build") {
 
   static_files = [
     "index.html",
-    "print_management_192.png",
+    "fydeos/print_management_192.png",
   ]
 
   web_component_files = [

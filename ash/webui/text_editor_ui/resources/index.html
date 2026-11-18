@@ -1,0 +1,145 @@
+<!doctype html>
+<html dir="$i18n{textdirection}" lang="$i18n{language}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Writer</title>
+  <link rel="stylesheet" href="chrome://theme/typography.css">
+  <link rel="stylesheet" href="chrome://resources/css/md_colors.css">
+  <link rel="stylesheet" href="chrome://theme/colors.css?sets=legacy,sys">
+  <style>
+    /* The app is a fixed 100vh column that manages its own scrolling (the
+       editor's textarea). The page itself must never scroll, or a large
+       document drags the whole UI -- top bar and all -- off the top. */
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+    body { font-family: var(--te-ui-font, system-ui); color: var(--te-fg); }
+
+    :root {
+      --te-ui-font: 'Google Sans Text', Roboto, system-ui, sans-serif;
+      --te-mono-font: 'Roboto Mono', 'DejaVu Sans Mono', monospace;
+      /* App chrome follows the system theme via CrOS dynamic-color tokens. */
+      --te-fg: var(--cros-sys-on_surface);
+      --te-bg: var(--cros-sys-app_base);
+      --te-chrome-bg: var(--cros-sys-app_base_shaded);
+      --te-chrome-fg: var(--cros-sys-on_surface_variant);
+      --te-separator: var(--cros-sys-separator);
+      --te-hover: var(--cros-sys-hover_on_subtle);
+      --te-accent: var(--cros-sys-primary);
+      --te-tab-bg: var(--cros-sys-app_base_shaded);
+      --te-tab-active-bg: var(--cros-sys-app_base);
+    }
+    /* Pinning a theme repaints the whole window, not just the editor.
+       The chrome above is painted from the CrOS dynamic-colour tokens, and
+       those follow the *system* theme with no way to point them elsewhere:
+       the browser regenerates colors.css from the native theme, and the
+       page's own color-scheme does not enter into it (re-fetching after
+       setting color-scheme returns the same palette). So when the user picks
+       Light or Dark, override the tokens themselves — every surface and every
+       cros-component reads them, so the whole app follows. "System" leaves
+       them alone and keeps the dynamic colour.
+
+       The values are the palettes the browser generates, read off a device in
+       each mode; they are a snapshot, so a CrOS palette change will show up
+       here as a drift between pinned and system modes rather than a breakage.
+
+       The selectors match colors.css's own `html:not(#z)`. That :not(#z)
+       carries an id selector's weight, so the generated rules land at
+       specificity (1,0,0) and a plain :root[...] override at (0,2,0) loses to
+       them however late it appears. Repeating the trick and adding the
+       attribute gets (1,1,0), which wins without resorting to !important.
+
+       This is the palette the app and its cros-components actually read, not
+       all 419 tokens colors.css defines. Transcribing the rest buys little:
+       the window's title bar is drawn by ash from the system theme and cannot
+       follow a pinned one either way, so a window pinned against the system
+       will never be completely of one colour. */
+    html:not(#z)[data-theme-mode="light"] {
+      --cros-sys-on_surface: #1a1b20;
+      --cros-sys-on_surface_variant: #44474f;
+      --cros-sys-app_base: #fefbff;
+      --cros-sys-app_base_shaded: #eff0fa;
+      --cros-sys-base_elevated: #ffffff;
+      --cros-sys-separator: #1a1b2023;
+      --cros-sys-hover_on_subtle: #1a1b200f;
+      --cros-sys-primary: #405d98;
+      /* The container roles cros-button and cros-menu paint themselves with;
+         without these a pinned-light window keeps dark-filled buttons. */
+      --cros-sys-primary_container: #d8e2ff;
+      --cros-sys-on_primary_container: #001a41;
+      --cros-sys-secondary_container: #dbe2f9;
+      --cros-sys-on_secondary_container: #141b2c;
+      --cros-sys-outline: #74777f;
+      --cros-sys-disabled: #1a1b2060;
+      --cros-sys-disabled_container: #1a1b201e;
+      --cros-sys-focus_ring: #3e5e98;
+      --cros-sys-ripple_primary: #8dabeb51;
+    }
+    html:not(#z)[data-theme-mode="dark"] {
+      --cros-sys-on_surface: #e2e2e9;
+      --cros-sys-on_surface_variant: #c5c6d0;
+      --cros-sys-app_base: #16181c;
+      --cros-sys-app_base_shaded: #000000;
+      --cros-sys-base_elevated: #2d303b;
+      --cros-sys-separator: #e2e2e923;
+      --cros-sys-hover_on_subtle: #fefbff19;
+      --cros-sys-primary: #aec6ff;
+      --cros-sys-primary_container: #3d475c;
+      --cros-sys-on_primary_container: #d8e2ff;
+      --cros-sys-secondary_container: #3d4758;
+      --cros-sys-on_secondary_container: #dbe2f9;
+      --cros-sys-outline: #8e9099;
+      --cros-sys-disabled: #e2e2e960;
+      --cros-sys-disabled_container: #e2e2e91e;
+      --cros-sys-focus_ring: #aec6ff;
+      --cros-sys-ripple_primary: #7390cf51;
+    }
+
+    /* Editor surface — user-selectable via the Theme menu (light default). */
+    :root, :root[data-theme="light"] {
+      --te-editor-bg: #fbfbfb;
+      --te-editor-fg: #202124;
+      --te-gutter-bg: #f3f3f3;
+      --te-gutter-fg: #9aa0a6;
+      --te-gutter-active-fg: #202124;
+      --te-current-line: rgba(11,87,208,0.06);
+    }
+    :root[data-theme="dark"] {
+      --te-editor-bg: #1b1b1b;
+      --te-editor-fg: #e8eaed;
+      --te-gutter-bg: #202124;
+      --te-gutter-fg: #5f6368;
+      --te-gutter-active-fg: #e8eaed;
+      --te-current-line: rgba(138,180,248,0.10);
+    }
+
+    /* Print: show only the active document, hide the app chrome. */
+    #print-doc { display: none; }
+    /* A margin on every sheet, so text never jams against the page edges at a
+       page break. This margin band is also where the browser draws its default
+       header/footer (page URL, date, page number); those are governed by the
+       print dialog's "Headers and footers" option, not by CSS, so they can be
+       turned off there when an unadorned printout is wanted. */
+    @page { margin: 1.2cm; }
+    @media print {
+      text-editor-app { display: none; }
+      #print-doc {
+        display: block; margin: 0;
+        white-space: pre-wrap; word-break: break-word;
+        font-family: var(--te-mono-font, monospace); font-size: 12px;
+        /* Always black on the page: without this the text inherits the
+           editor's themed foreground (light in dark mode -> invisible) and the
+           browser's ink-saving further greys it. print-color-adjust: exact
+           keeps the black from being lightened. */
+        color: #000;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <text-editor-app></text-editor-app>
+  <pre id="print-doc" aria-hidden="true"></pre>
+  <script type="module" src="/js/text_editor_app.js"></script>
+</body>
+</html>

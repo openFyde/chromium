@@ -9,6 +9,7 @@
 #include "base/scoped_observation.h"
 #include "base/timer/timer.h"
 #include "components/soda/soda_installer.h"
+#include "ash/public/cpp/tablet_mode_observer.h"
 #include "content/public/browser/web_ui_message_handler.h"
 
 class Profile;
@@ -16,6 +17,7 @@ class Profile;
 namespace ash::settings {
 
 class AccessibilityHandler : public content::WebUIMessageHandler,
+                             public TabletModeObserver,
                              public speech::SodaInstaller::Observer {
  public:
   explicit AccessibilityHandler(Profile* profile);
@@ -33,9 +35,13 @@ class AccessibilityHandler : public content::WebUIMessageHandler,
   // Callback which updates if startup sound is enabled. Visible for testing.
   void HandleManageA11yPageReady(const base::ListValue& args);
 
+  // TabletModeObserver:
+  void OnTabletModeEventsBlockingChanged() override;
+
  private:
   friend class AccessibilityHandlerTest;
 
+  void GetTabletModeEnabled(const base::ListValue& args);
   void HandleShowBrowserAppearanceSettings(const base::ListValue& args);
   void HandleShowChromeVoxTutorial(const base::ListValue& args);
   void HandleSetStartupSoundEnabled(const base::ListValue& args);

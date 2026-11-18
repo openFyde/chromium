@@ -118,6 +118,7 @@
 #include "ui/views/widget/widget.h"
 #include "ui/views/widget/widget_observer.h"
 #include "url/gurl.h"
+#include "fydeos/switches/urls/urls_constants.h"
 
 namespace ash {
 
@@ -501,7 +502,7 @@ void AccessibilityManager::ShowAccessibilityHelp() {
   ShowSingletonTab(
       Profile::FromBrowserContext(
           BrowserContextHelper::Get()->GetBrowserContextByUser(user)),
-      GURL(ash::external_urls::kAccessibilityHelpURL));
+      GURL(fydeos::constants::kFydeAccessibilityHelpURL));
 }
 
 AccessibilityManager::AccessibilityManager(

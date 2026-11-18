@@ -31,6 +31,7 @@ export {slice as volumesSlice};
 export const myFilesEntryListKey = `entry-list://${RootType.MY_FILES}`;
 export const crostiniPlaceHolderKey = `fake-entry://${RootType.CROSTINI}`;
 export const drivePlaceHolderKey = `fake-entry://${RootType.DRIVE_FAKE_ROOT}`;
+export const fydeDropRootKey = `fake-entry://${RootType.FYDEDROP}`;
 export const recentRootKey = `fake-entry://${RootType.RECENT}/all`;
 export const trashRootKey = `fake-entry://${RootType.TRASH}`;
 export const driveRootEntryListKey = `entry-list://${RootType.DRIVE_FAKE_ROOT}`;
@@ -303,7 +304,11 @@ function addVolumeReducer(currentState: State, payload: {
 
   // Handles Removable volume.
   // It may nest in a EntryList if one device has multiple partitions.
-  if (volume.volumeType === VolumeType.REMOVABLE) {
+  // Dual-boot disk partitions are managed by the dual-boot sidebar items
+  // and should never be grouped under a parent drive-label entry.
+  const isDualBootVolume = Object.values(currentState.dualBootDisks)
+      .some(d => d.volumeId === volumeInfo.volumeId);
+  if (volume.volumeType === VolumeType.REMOVABLE && !isDualBootVolume) {
     const groupingKey = removableGroupKey(volumeMetadata);
     const shouldGroup =
         shouldGroupRemovable(currentState.volumes, volumeInfo, volumeMetadata);
@@ -561,4 +566,28 @@ function updateDeviceConnectionStateReducer(
   }
 
   return volumes ? {...currentState, volumes} : currentState;
+}
+
+/** Update the label of an existing volume (used to fix up dual-boot volume
+ *  labels when getDualBootDisks resolves after volume creation). */
+export const updateVolumeLabel =
+    slice.addReducer('update-label', updateVolumeLabelReducer);
+
+function updateVolumeLabelReducer(
+    currentState: State,
+    payload: {volumeId: VolumeId, label: string}): State {
+  const volume = currentState.volumes[payload.volumeId];
+  if (!volume || volume.label === payload.label) {
+    return currentState;
+  }
+  return {
+    ...currentState,
+    volumes: {
+      ...currentState.volumes,
+      [payload.volumeId]: {
+        ...volume,
+        label: payload.label,
+      },
+    },
+  };
 }

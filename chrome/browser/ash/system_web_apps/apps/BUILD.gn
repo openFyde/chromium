@@ -70,6 +70,19 @@ static_library("apps") {
     "terminal_ui.h",
   ]
 
+  sources += [
+    "fyde_assistant_app_info.cc",
+    "fyde_assistant_app_info.h",
+    "fyde_assistant_app_ui_delegate.cc",
+    "fyde_assistant_app_ui_delegate.h",
+    "text_editor_app_info.cc",
+    "text_editor_app_info.h",
+    "text_editor_app_ui_delegate.cc",
+    "text_editor_app_ui_delegate.h",
+    "usb_imager_system_web_app_info.cc",
+    "usb_imager_system_web_app_info.h",
+  ]
+
   public_deps = [
     "//ash/public/cpp",
     "//ash/webui/connectivity_diagnostics",
@@ -90,6 +103,12 @@ static_library("apps") {
     "//ui/base",
     "//ui/gfx/geometry",
     "//ui/webui",
+  ]
+
+  public_deps += [
+    "//ash/webui/fyde_assistant_app_ui",
+    "//ash/webui/text_editor_ui",
+    "//ash/webui/usb_imager_ui",
   ]
 
   deps = [
@@ -185,6 +204,12 @@ static_library("apps") {
     "//url",
   ]
 
+  deps += [
+    "//ash/webui/fyde_assistant_app_ui/resources:resources",
+    "//ash/webui/text_editor_ui/resources:resources",
+    "//ash/webui/usb_imager_ui/resources:resources",
+  ]
+
   if (!is_official_build) {
     sources += [
       "sample_system_web_app_info.cc",
@@ -219,6 +244,7 @@ source_set("browser_tests") {
     "settings_app_integration_browsertest.cc",
     "shimless_rma_integration_browsertest.cc",
     "shortcut_customization_app_integration_browsertest.cc",
+    "text_editor_app_integration_browsertest.cc",
   ]
 
   deps = [
@@ -240,6 +266,7 @@ source_set("browser_tests") {
     "//ash/webui/scanning:url_constants",
     "//ash/webui/shimless_rma",
     "//ash/webui/shortcut_customization_ui:url_constants",
+    "//ash/webui/text_editor_ui",
     "//ash/webui/web_applications/test:test_support",
     "//base",
     "//base/test:test_support",

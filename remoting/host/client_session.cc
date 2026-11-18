@@ -1353,11 +1353,47 @@ void ClientSession::OnDesktopDisplayChanged(
   // displays change.
   coordinate_converter_.set_video_layout(*displays);
   UpdateCoordinateConverterFallback();
+  // `size` is in the unit advertised by the display info loader via
+  // `displays->pixel_type()`. On ChromeOS the loader publishes LOGICAL (DIPs);
+  // on Windows/Linux/Mac it publishes PHYSICAL (pixels). Unconditionally
+  // calling DisplaySize::FromPixels here would double-scale by DPI/96 on
+  // ChromeOS, corrupting MouseInputFilter bounds (manifesting as the cursor
+  // only reaching 1/device_scale_factor of the remote screen).
   DisplaySize display_size =
-      DisplaySize::FromPixels(size.width(), size.height(), default_x_dpi_);
+      (displays->pixel_type() ==
+       protocol::VideoLayout::PixelType::VideoLayout_PixelType_LOGICAL)
+          ? DisplaySize(size.width(), size.height(), default_x_dpi_)
+          : DisplaySize::FromPixels(size.width(), size.height(),
+                                    default_x_dpi_);
   SetMouseClampingFilter(display_size);
 
-  connection_->client_stub()->SetVideoLayout(layout);
+  // ---***FYDEOS BEGIN***---
+  // The FydeOS single-stream web client's bundled control.proto declares
+  // VideoTrackLayout field 8 as int32 `id`, while the host declares it int64
+  // `screen_id`. The r150 extended layout puts a large ChromeOS display id in
+  // the per-display tracks; the client's 32-bit varint reader under-consumes it
+  // (reads <=5 bytes of a 6-10 byte varint), desyncing its protobuf decoder so
+  // the entire VideoLayout message throws on decode and is dropped. The client
+  // then never learns the host coordinate dimension, its mouse scale stays at
+  // its default 1x, and the remote cursor overshoots toward the bottom-right.
+  // r144 never hit this because single-stream clients received a simple
+  // single-track layout with no screen_id. Restore that behavior: multi-stream
+  // clients still get the full extended layout; single-stream clients get a
+  // legacy-only, screen_id-free layout carrying the desktop DIP geometry.
+  protocol::VideoLayout layout_to_send;
+  if (HasCapability(capabilities_, protocol::kMultiStreamCapability)) {
+    layout_to_send = layout;
+  } else {
+    auto* legacy_track = layout_to_send.add_video_track();
+    legacy_track->set_position_x(0);
+    legacy_track->set_position_y(0);
+    legacy_track->set_width(size.width());
+    legacy_track->set_height(size.height());
+    legacy_track->set_x_dpi(dpi_x);
+    legacy_track->set_y_dpi(dpi_y);
+  }
+  connection_->client_stub()->SetVideoLayout(layout_to_send);
+  // ---***FYDEOS END***---
 
   // Create and remove video-streams to match the new list of displays.
   CreatePerMonitorVideoStreams();

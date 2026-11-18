@@ -88,6 +88,9 @@ struct DISPLAY_EXPORT ScreenInfo {
   // Not web-exposed; the display::Display::id(), for internal tracking only.
   int64_t display_id = kDefaultDisplayId;
 
+  // The EDID-based display ID, uniquely identifying a display by its EDID data.
+  int64_t edid_display_id = kInvalidDisplayId;
+
   // Expose this constant to Blink.
   static constexpr int64_t kInvalidDisplayId = display::kInvalidDisplayId;
 

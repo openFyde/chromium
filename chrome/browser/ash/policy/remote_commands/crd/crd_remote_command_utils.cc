@@ -13,6 +13,7 @@
 #include "base/notreached.h"
 #include "base/strings/strcat.h"
 #include "base/time/time.h"
+#include "chrome/browser/ash/app_mode/arcvm_app/kiosk_arcvm_app_manager.h"
 #include "chrome/browser/ash/app_mode/isolated_web_app/kiosk_iwa_manager.h"
 #include "chrome/browser/ash/app_mode/kiosk_chrome_app_manager.h"
 #include "chrome/browser/ash/app_mode/web_app/kiosk_web_app_manager.h"
@@ -48,6 +49,9 @@ const ash::KioskAppManagerBase* GetKioskAppManager() {
   }
   if (chromeos::IsIwaKioskSession()) {
     return ash::KioskIwaManager::Get();
+  }
+  if (chromeos::IsArcvmKioskSession()) {
+    return ash::KioskArcvmAppManager::Get();
   }
 
   // This method should only be invoked when we know we're in a kiosk
@@ -166,6 +170,11 @@ UserSessionType GetCurrentUserSessionType() {
     return UserSessionType::AFFILIATED_USER_SESSION;
   }
 
+  if (user_manager.GetActiveUser()->HasGaiaAccount()
+    || user_manager.GetActiveUser()->IsFydeExtendAccountUser()) {
+    return UserSessionType::FYDEOS_USER_SESSION;
+  }
+
   return UserSessionType::UNAFFILIATED_USER_SESSION;
 }
 
@@ -181,6 +190,7 @@ bool UserSessionSupportsRemoteAccess(UserSessionType user_session) {
     case UserSessionType::AFFILIATED_USER_SESSION:
     case UserSessionType::MANAGED_GUEST_SESSION:
     case UserSessionType::UNAFFILIATED_USER_SESSION:
+    case UserSessionType::FYDEOS_USER_SESSION:
     case UserSessionType::GUEST_SESSION:
     case UserSessionType::USER_SESSION_TYPE_UNKNOWN:
       return false;
@@ -193,6 +203,7 @@ bool UserSessionSupportsRemoteSupport(UserSessionType user_session) {
     case UserSessionType::MANUALLY_LAUNCHED_KIOSK_SESSION:
     case UserSessionType::AFFILIATED_USER_SESSION:
     case UserSessionType::MANAGED_GUEST_SESSION:
+    case UserSessionType::FYDEOS_USER_SESSION:
       return true;
 
     case UserSessionType::NO_SESSION:
@@ -230,6 +241,7 @@ const char* UserSessionTypeToString(UserSessionType value) {
     CASE(NO_SESSION);
     CASE(AFFILIATED_USER_SESSION);
     CASE(UNAFFILIATED_USER_SESSION);
+    CASE(FYDEOS_USER_SESSION);
     CASE(MANAGED_GUEST_SESSION);
     CASE(GUEST_SESSION);
     CASE(USER_SESSION_TYPE_UNKNOWN);

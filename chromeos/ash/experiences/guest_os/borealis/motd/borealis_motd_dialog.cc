@@ -24,6 +24,7 @@
 #include "ui/views/widget/widget.h"
 #include "ui/web_dialogs/web_dialog_web_contents_delegate.h"
 #include "url/gurl.h"
+#include "fydeos/switches/misc/misc_switches.h"
 
 namespace borealis {
 
@@ -125,6 +126,11 @@ void BorealisMOTDDialog::Show(content::BrowserContext* context,
 void BorealisMOTDDialog::MaybeShow(content::BrowserContext* context,
                                    OnMotdClosedCallback callback) {
   if (!base::FeatureList::IsEnabled(features::kShowBorealisMotd)) {
+    std::move(callback).Run(UserMotdAction::kDismiss);
+    return;
+  }
+
+  if (fydeos::switches::IsFydeCustomEnabled()) {
     std::move(callback).Run(UserMotdAction::kDismiss);
     return;
   }

@@ -87,6 +87,7 @@
 #include "storage/browser/file_system/file_system_url.h"
 #include "storage/common/file_system/file_system_util.h"
 #include "ui/display/tablet_state.h"
+#include "fydeos/prefs/fydeos_pref_names.h"
 
 using apps::AppServiceProxy;
 using apps::AppServiceProxyFactory;
@@ -314,6 +315,9 @@ bool ShouldShowNotificationForVolume(
       // chrome-os-partner:58309.
       // TODO(fukino): Remove this workaround when the root cause is fixed.
       if (disk->vendor_id() == "0ea0" && disk->product_id() == "2272") {
+        return false;
+      }
+      if (disk->is_dual_boot_host_disk()) {
         return false;
       }
       // Suppress notifications for this disk if it has been mounted before.
@@ -735,6 +739,7 @@ void EventRouter::ObserveEvents() {
     pref_change_registrar_->Add(ash::prefs::kFilesAppFolderShortcuts, cb);
     pref_change_registrar_->Add(ash::prefs::kOfficeFileMovedToOneDrive, cb);
     pref_change_registrar_->Add(ash::prefs::kOfficeFileMovedToGoogleDrive, cb);
+    pref_change_registrar_->Add(fydeos::prefs::kFydeAssistantEnabled, cb);
   }
 
   {
@@ -774,6 +779,37 @@ void EventRouter::ObserveEvents() {
   }
 
   content::GetNetworkConnectionTracker()->AddNetworkConnectionObserver(this);
+
+  base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(
+      FROM_HERE,
+      base::BindOnce(&EventRouter::ReBroadcastDualBootDisks,
+                     weak_factory_.GetWeakPtr()),
+      base::Seconds(10));
+}
+
+void EventRouter::ReBroadcastDualBootDisks() {
+  DiskMountManager* const dmm = DiskMountManager::GetInstance();
+  if (!dmm) {
+    return;
+  }
+  for (const auto& disk_ptr : dmm->disks()) {
+    const Disk& disk = *disk_ptr;
+    if (disk.is_dual_boot_host_disk() && !disk.is_hidden() &&
+        disk.mount_path().empty()) {
+      fmp::DeviceEvent event;
+      event.type = fmp::DeviceEventType::kDualBootDiskDetected;
+      event.device_path = disk.device_path();
+      event.device_label = disk.device_label().empty()
+                               ? disk.file_system_type()
+                               : disk.device_label();
+      event.device_file_path = disk.file_path();
+      BroadcastEvent(
+          profile_,
+          extensions::events::FILE_MANAGER_PRIVATE_ON_DEVICE_CHANGED,
+          fmp::OnDeviceChanged::kEventName,
+          fmp::OnDeviceChanged::Create(event));
+    }
+  }
 }
 
 // File watch setup routines.
@@ -927,7 +963,18 @@ void EventRouter::DispatchDirectoryChangeEventWithEntryDefinition(
 
 void EventRouter::OnDiskAdded(const Disk& disk, bool mounting) {
   DCHECK_CURRENTLY_ON(BrowserThread::UI);
-  // Do nothing.
+  if (disk.is_dual_boot_host_disk() && !mounting && !disk.is_hidden()) {
+    fmp::DeviceEvent event;
+    event.type = fmp::DeviceEventType::kDualBootDiskDetected;
+    event.device_path = disk.device_path();
+    event.device_label = disk.device_label();
+    event.device_file_path = disk.file_path();
+    BroadcastEvent(
+        profile_,
+        extensions::events::FILE_MANAGER_PRIVATE_ON_DEVICE_CHANGED,
+        fmp::OnDeviceChanged::kEventName,
+        fmp::OnDeviceChanged::Create(event));
+  }
 }
 
 void EventRouter::OnDiskRemoved(const Disk& disk) {

@@ -107,3 +107,17 @@ chrome/app/skills_strings.grdp
 chrome/app/support_tool_strings.grdp
 chrome/app/vr_strings.grdp
 chrome/app/whats_new_strings.grdp
+fydeos/i18n/chrome/app/chromeos_strings.grdp
+fydeos/i18n/chrome/app/chromeos_strings.override.grdp
+fydeos/i18n/chrome/app/extensions_strings.grdp
+fydeos/i18n/chrome/app/extensions_strings.override.grdp
+fydeos/i18n/chrome/app/generated_resources.grdp
+fydeos/i18n/chrome/app/generated_resources.override.grdp
+fydeos/i18n/chrome/app/nearby_share_strings.override.grdp
+fydeos/i18n/chrome/app/os_settings_search_tag_strings.override.grdp
+fydeos/i18n/chrome/app/os_settings_strings.grdp
+fydeos/i18n/chrome/app/os_settings_strings.override.grdp
+fydeos/i18n/chrome/app/resources/generated_resources_zh-CN.xtb
+fydeos/i18n/chrome/app/settings_strings.grdp
+fydeos/i18n/chrome/app/settings_strings.override.grdp
+fydeos/i18n/chrome/app/shared_settings_strings.override.grdp

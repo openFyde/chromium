@@ -41,6 +41,7 @@
 #include "chrome/browser/ash/crostini/crostini_export_import_factory.h"
 #include "chrome/browser/ash/crostini/crostini_installer_factory.h"
 #include "chrome/browser/ash/crostini/crostini_metrics_service.h"
+#include "chrome/browser/ash/crostini/crostini_package_service_factory.h"
 #include "chrome/browser/ash/crostini/crostini_port_forwarder_factory.h"
 #include "chrome/browser/ash/crostini/crostini_shared_devices_factory.h"
 #include "chrome/browser/ash/crostini/throttle/crostini_throttle_factory.h"
@@ -164,6 +165,7 @@ void EnsureBrowserContextKeyedServiceFactoriesBuilt() {
   crostini::CrostiniExportImportFactory::GetInstance();
   crostini::CrostiniInstallerFactory::GetInstance();
   crostini::CrostiniMetricsService::Factory::GetInstance();
+  crostini::CrostiniPackageServiceFactory::GetInstance();
   crostini::CrostiniPortForwarderFactory::GetInstance();
   crostini::CrostiniSharedDevicesFactory::GetInstance();
   crostini::CrostiniThrottleFactory::GetInstance();

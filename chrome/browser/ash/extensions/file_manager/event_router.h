@@ -240,6 +240,10 @@ class EventRouter
   // Starts observing file system change events.
   void ObserveEvents();
 
+  // Re-broadcasts dual-boot disk events after a delay so that the Files SWA
+  // JS listener is ready to receive them.
+  void ReBroadcastDualBootDisks();
+
   // Called when prefs related to file manager change.
   void OnFileManagerPrefsChanged();
 

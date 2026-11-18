@@ -294,6 +294,69 @@ void FileManagerPrivateRemoveMountFunction::OnDiskUnmounted(
 }
 
 ExtensionFunction::ResponseAction
+FileManagerPrivateGetDualBootDisksFunction::Run() {
+  DCHECK_CURRENTLY_ON(BrowserThread::UI);
+
+  DiskMountManager* const disk_mount_manager = DiskMountManager::GetInstance();
+  DCHECK(disk_mount_manager);
+
+  std::vector<file_manager_private::DualBootDiskInfo> result;
+  for (const auto& disk_ptr : disk_mount_manager->disks()) {
+    const auto& disk = *disk_ptr;
+    if (disk.is_dual_boot_host_disk() && !disk.is_hidden()) {
+      file_manager_private::DualBootDiskInfo info;
+      info.device_path = disk.device_path();
+      info.device_file_path = disk.file_path();
+      info.device_label = disk.device_label().empty()
+                              ? disk.file_system_type()
+                              : disk.device_label();
+      info.is_already_mounted = !disk.mount_path().empty();
+      result.push_back(std::move(info));
+    }
+  }
+
+  return RespondNow(ArgumentList(
+      file_manager_private::GetDualBootDisks::Results::Create(result)));
+}
+
+ExtensionFunction::ResponseAction
+FileManagerPrivateMountDualBootDiskFunction::Run() {
+  using file_manager_private::MountDualBootDisk::Params;
+  const std::optional<Params> params = Params::Create(args());
+  EXTENSION_FUNCTION_VALIDATE(params);
+
+  DCHECK_CURRENTLY_ON(BrowserThread::UI);
+
+  DiskMountManager* const disk_mount_manager = DiskMountManager::GetInstance();
+  DCHECK(disk_mount_manager);
+
+  const std::string& device_path = params->device_path;
+  auto self = base::WrapRefCounted(this);
+  disk_mount_manager->MountPath(
+      device_path, {}, {}, {}, ash::MountType::kDevice,
+      ash::MountAccessMode::kReadWrite,
+      base::BindOnce(
+          [](scoped_refptr<FileManagerPrivateMountDualBootDiskFunction> fn,
+             ash::MountError error,
+             const DiskMountManager::MountPoint& /*mount_info*/) {
+            fn->OnMountComplete(error);
+          },
+          std::move(self)));
+
+  return RespondLater();
+}
+
+void FileManagerPrivateMountDualBootDiskFunction::OnMountComplete(
+    ash::MountError error) {
+  if (error == ash::MountError::kSuccess) {
+    Respond(NoArguments());
+  } else {
+    Respond(Error(file_manager_private::ToString(
+        file_manager::MountErrorToMountCompletedStatus(error))));
+  }
+}
+
+ExtensionFunction::ResponseAction
 FileManagerPrivateGetVolumeMetadataListFunction::Run() {
   if (!args().empty()) {
     return RespondNow(Error("Invalid arguments"));

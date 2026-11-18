@@ -185,6 +185,16 @@ bool ShouldDisableLegacyExtensions(MV2ExperimentStage stage) {
     return false;
   }
 
+  // FydeOS: keep Manifest V2 extensions usable. Upstream removed the kWarning
+  // stage (crrev.com/c/7813942, main@{#1635281}), so the lowest reachable
+  // stage, kDisableWithReEnable, now auto-disables every affected MV2
+  // extension on startup. Treat that stage like the old kWarning stage: warn,
+  // but don't disable. Pairs with patch 0459, which keeps us out of the
+  // kUnsupported stage.
+  if (stage == MV2ExperimentStage::kDisableWithReEnable) {
+    return false;
+  }
+
   return true;
 }
 

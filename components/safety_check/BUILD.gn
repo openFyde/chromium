@@ -32,6 +32,7 @@ source_set("safety_check") {
   public_deps = [
     "//base",
     "//services/network/public/cpp",
+    "//fydeos/build/config:buildflags",
   ]
 
   deps = [

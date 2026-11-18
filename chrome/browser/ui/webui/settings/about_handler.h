@@ -88,6 +88,15 @@ class AboutHandler : public settings::SettingsPageUIHandler,
   // Checks if system is connected to internet.
   void HandleCheckInternetConnection(const base::ListValue& args);
 
+  // ---***FYDEOS BEGIN***---
+  void HandleEnableFydeOTA(const base::ListValue& args);
+  void OnEnableFydeOTA();
+  void RefreshEnableFydeOTA(const bool enabled);
+
+  void HandleGetEnabledFydeOTA(const base::ListValue& args);
+  void OnGetEnabledFydeOTA(const std::string callback_id, const bool enabled);
+  // ---***FYDEOS END***---
+
   // Opens the release notes app. |args| must be empty.
   void HandleLaunchReleaseNotes(const base::ListValue& args);
 
@@ -101,6 +110,9 @@ class AboutHandler : public settings::SettingsPageUIHandler,
   void HandleGetVersionInfo(const base::ListValue& args);
   void OnGetVersionInfoReady(std::string callback_id,
                              base::DictValue version_info);
+
+  void HandleGetIsFirmwareUpdateSupported(const base::ListValue& args);
+  void OnFydeOSUpdateBinCheckedChecked(const std::string& callback_id, bool is_supported);
 
   // Retrieves the number of firmware updates available.
   void HandleGetFirmwareUpdateCount(const base::ListValue& args);

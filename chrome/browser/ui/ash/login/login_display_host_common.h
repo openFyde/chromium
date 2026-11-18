@@ -91,6 +91,8 @@ class LoginDisplayHostCommon : public LoginDisplayHost,
   bool HandleAccelerator(LoginAcceleratorAction action) override;
   void SkipPostLoginScreensForDemoMode() override;
 
+  void HandlePlayStartupSound() override;
+
   // SigninUI:
   void SetAuthSessionForOnboarding(const UserContext& user_context) final;
   void ClearOnboardingAuthSession() final;
@@ -154,6 +156,8 @@ class LoginDisplayHostCommon : public LoginDisplayHost,
       shared_url_loader_factory_;
   const raw_ref<policy::BrowserPolicyConnectorAsh>
       browser_policy_connector_ash_;
+
+  void ShowLocalDialogCommon();
 
  private:
   void Cleanup();

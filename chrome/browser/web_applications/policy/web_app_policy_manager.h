@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "base/containers/flat_map.h"
+#include "base/containers/flat_set.h"
 #include "base/functional/callback_forward.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
@@ -129,6 +130,8 @@ class WebAppPolicyManager {
   // Checks if web app is disabled by SystemFeaturesDisableList policy.
   bool IsWebAppInDisabledList(const webapps::AppId& app_id) const;
 
+  bool IsInstallUrlInDisabledList(const GURL& install_url) const;
+
   RunOnOsLoginPolicy GetUrlRunOnOsLoginPolicy(
       const webapps::AppId& app_id) const;
 
@@ -239,6 +242,8 @@ class WebAppPolicyManager {
 
   // List of disabled system and progressive web apps, containing app ids.
   absl::flat_hash_set<webapps::AppId> disabled_web_apps_;
+
+  base::flat_set<GURL> disabled_install_urls_;
 
   // Testing callbacks
   base::OnceClosure refresh_policy_settings_completed_;

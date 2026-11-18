@@ -192,6 +192,7 @@
     <file path="extensions_strings_uz.xtb" lang="uz" />
     <file path="extensions_strings_vi.xtb" lang="vi" />
     <file path="extensions_strings_zh-CN.xtb" lang="zh-CN" />
+    <file path="../../fydeos/i18n/extensions/strings/extensions_strings_zh-CN.xtb" lang="zh-CN" />
     <file path="extensions_strings_zh-HK.xtb" lang="zh-HK" />
     <file path="extensions_strings_zh-TW.xtb" lang="zh-TW" />
     <file path="extensions_strings_zu.xtb" lang="zu" />
@@ -512,6 +513,7 @@
         From your administrator: <ph name="ADMIN_MESSAGE">$1<ex>Please visit www.example.com/extension for more information.</ex></ph>
       </message>
 
+      <part file="../../fydeos/i18n/extensions/extensions_strings.override.grdp" />
     </messages>
   </release>
 </grit>

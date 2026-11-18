@@ -44,6 +44,12 @@ typedef object FileManagerPrivateSourceRestriction;
 [ExternalExtensionType="fileManagerPrivate.IoTaskType"]
 typedef object FileManagerPrivateIoTaskType;
 
+[ExternalExtensionType="fileManagerPrivate.LinuxPackageInfo"]
+typedef object FileManagerPrivateLinuxPackageInfo;
+
+[ExternalExtensionType="fileManagerPrivate.InstallLinuxPackageStatus"]
+typedef object FileManagerPrivateInstallLinuxPackageStatus;
+
 // Entry information that renderers need to create an Entry instance.
 dictionary EntryDescription {
   required DOMString fileSystemName;
@@ -182,6 +188,14 @@ interface FileManagerPrivateInternal {
   static Promise<CrostiniSharedPathResponse> getCrostiniSharedPaths(
       boolean observeFirstForSession,
       DOMString vmName);
+
+  // |PromiseValue|: linux_package_info
+  static Promise<FileManagerPrivateLinuxPackageInfo> getLinuxPackageInfo(
+      DOMString url);
+
+  // |PromiseValue|: status
+  static Promise<FileManagerPrivateInstallLinuxPackageStatus>
+      installLinuxPackage(DOMString url);
 
   static undefined importCrostiniImage(DOMString url);
 

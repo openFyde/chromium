@@ -58,6 +58,7 @@ void DisplayUtil::DisplayToScreenInfo(ScreenInfo* screen_info,
   screen_info->display_frequency = display.display_frequency();
   screen_info->display_id = display.id();
   screen_info->label = display.label();
+  screen_info->edid_display_id = display.edid_display_id();
 }
 
 // static

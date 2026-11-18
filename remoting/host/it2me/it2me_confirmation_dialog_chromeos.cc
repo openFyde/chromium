@@ -19,6 +19,11 @@
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
+// ---***FYDEOS BEGIN***---
+#include "components/prefs/pref_service.h"
+#include "fydeos/prefs/fydeos_prefs.h"
+#include "remoting/base/logging.h"
+// ---***FYDEOS END***---
 #include "base/i18n/message_formatter.h"
 #include "base/memory/weak_ptr.h"
 #include "base/notreached.h"
@@ -337,6 +342,20 @@ void It2MeConfirmationDialogChromeOS::Show(const std::string& remote_user_email,
                                            ResultCallback callback) {
   DCHECK(!remote_user_email.empty());
   callback_ = std::move(callback);
+
+  // ---***FYDEOS BEGIN***---
+  // Auto-accept the connection when the skip pref is enabled. The pref defaults
+  // to on for enterprise-enrolled devices (where the local user has already
+  // opted in by generating the access code) and is configurable from FydeOS
+  // settings.
+  PrefService* local_state = ash::Shell::Get()->local_state();
+  if (local_state &&
+      fydeos::prefs::ShouldSkipRemoteAssistanceConfirmation(local_state)) {
+    HOST_LOG << "Skipping It2Me confirmation dialog: skip pref enabled.";
+    std::move(callback_).Run(Result::OK);
+    return;
+  }
+  // ---***FYDEOS END***---
 
   if (base::FeatureList::IsEnabled(
           remoting::features::kEnableCrdSharedSessionToUnattendedDevice)) {

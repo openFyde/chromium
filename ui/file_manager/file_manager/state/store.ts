@@ -8,6 +8,7 @@ import {BaseStore} from '../lib/base_store.js';
 
 import {allEntriesSlice} from './ducks/all_entries.js';
 import {androidAppsSlice} from './ducks/android_apps.js';
+import {dualBootDisksSlice} from './ducks/dual_boot_disks.js';
 import {bulkPinningSlice} from './ducks/bulk_pinning.js';
 import {currentDirectorySlice} from './ducks/current_directory.js';
 import {deviceSlice} from './ducks/device.js';
@@ -52,6 +53,7 @@ export function getStore(): Store {
       bulkPinningSlice,
       uiEntriesSlice,
       androidAppsSlice,
+      dualBootDisksSlice,
       folderShortcutsSlice,
       navigationSlice,
       preferencesSlice,
@@ -90,6 +92,7 @@ export function getEmptyState(): State {
     uiEntries: [],
     folderShortcuts: [],
     androidApps: {},
+    dualBootDisks: {},
     bulkPinning: undefined,
     preferences: undefined,
     launchParams: {

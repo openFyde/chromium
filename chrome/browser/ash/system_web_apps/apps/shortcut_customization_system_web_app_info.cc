@@ -39,7 +39,7 @@ ShortcutCustomizationSystemAppDelegate::GetWebAppInfo() const {
   web_app::CreateIconInfoForSystemWebApp(
       info->start_url(),
       {{"app_icon_192.png", 192,
-        IDR_ASH_SHORTCUT_CUSTOMIZATION_APP_APP_ICON_192_PNG}},
+        IDR_ASH_SHORTCUT_CUSTOMIZATION_APP_FYDEOS_APP_ICON_192_PNG}},
       *info);
   info->display_mode = blink::mojom::DisplayMode::kStandalone;
   info->user_display_mode = web_app::mojom::UserDisplayMode::kStandalone;

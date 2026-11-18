@@ -5,8 +5,10 @@
 import {loadTimeData} from 'chrome://resources/ash/common/load_time_data.m.js';
 import {assertEquals, assertFalse, assertTrue} from 'chrome://webui-test/chromeos/chai_assert.js';
 
+import {createCrostiniForTest} from '../../background/js/mock_crostini.js';
 import {MockProgressCenter} from '../../background/js/mock_progress_center.js';
 import type {VolumeInfo} from '../../background/js/volume_info.js';
+import type {VolumeManager} from '../../background/js/volume_manager.js';
 import {installMockChrome, MockMetrics} from '../../common/js/mock_chrome.js';
 import {MockFileEntry, MockFileSystem} from '../../common/js/mock_entry.js';
 import {ProgressItemState} from '../../common/js/progress_center_common.js';
@@ -124,6 +126,8 @@ function failWithMessage(message: string, details?: string) {
 
 /** Returns mocked file manager components. */
 function getMockFileManager(): FileManager {
+  const crostini = createCrostiniForTest();
+
   passwordDialog = {} as unknown as XfPasswordDialog;
   const fileManager = {
     volumeManager: {
@@ -161,12 +165,15 @@ function getMockFileManager(): FileManager {
       },
       changeDirectoryEntry: function(_displayRoot: Entry) {},
     } as unknown as DirectoryModel,
+    crostini: crostini,
     progressCenter: new MockProgressCenter(),
     taskController: {
       createItems(_fileTasks: FileTasks) {},
     } as unknown as TaskController,
   };
 
+  fileManager.crostini.initVolumeManager(
+      fileManager.volumeManager as unknown as VolumeManager);
   return fileManager as unknown as FileManager;
 }
 
@@ -191,7 +198,8 @@ function showHtmlOfAlertDialogIsCalled(
             fileManager.volumeManager, fileManager.metadataModel,
             fileManager.directoryModel, fileManager.ui,
             mockFileTransferController, entries, mockTaskHistory,
-            fileManager.progressCenter, fileManager.taskController)
+            fileManager.crostini, fileManager.progressCenter,
+            fileManager.taskController)
         .then(tasks => {
           tasks.executeDefault();
         });
@@ -216,7 +224,8 @@ function showDefaultTaskDialogCalled(entries: Entry[]): Promise<void> {
             fileManager.volumeManager, fileManager.metadataModel,
             fileManager.directoryModel, fileManager.ui,
             mockFileTransferController, entries, mockTaskHistory,
-            fileManager.progressCenter, fileManager.taskController)
+            fileManager.crostini, fileManager.progressCenter,
+            fileManager.taskController)
         .then(tasks => {
           tasks.executeDefault();
         });
@@ -241,7 +250,8 @@ async function showImportCrostiniImageDialogIsCalled(entries: Entry[]):
             fileManager.volumeManager, fileManager.metadataModel,
             fileManager.directoryModel, fileManager.ui,
             mockFileTransferController, entries, mockTaskHistory,
-            fileManager.progressCenter, fileManager.taskController)
+            fileManager.crostini, fileManager.progressCenter,
+            fileManager.taskController)
         .then(tasks => {
           tasks.executeDefault();
         });
@@ -424,8 +434,8 @@ export async function testOpenWithMostRecentlyExecuted(done: () => void) {
   const tasks = await FileTasks.create(
       fileManager.volumeManager, fileManager.metadataModel,
       fileManager.directoryModel, fileManager.ui, mockFileTransferController,
-      [mockEntry], taskHistory as TaskHistory, fileManager.progressCenter,
-      fileManager.taskController);
+      [mockEntry], taskHistory as TaskHistory, fileManager.crostini,
+      fileManager.progressCenter, fileManager.taskController);
   await tasks.executeDefault();
   assertTrue(descriptorEqual(latestTaskDescriptor, executedTask!));
 
@@ -495,7 +505,7 @@ export async function testMountArchiveAndChangeDirectoryNotificationSuccess(
   const tasks = await FileTasks.create(
       fileManager.volumeManager, fileManager.metadataModel,
       fileManager.directoryModel, fileManager.ui, mockFileTransferController,
-      [], mockTaskHistory, fileManager.progressCenter,
+      [], mockTaskHistory, fileManager.crostini, fileManager.progressCenter,
       fileManager.taskController);
 
   fileManager.volumeManager!.mountArchive =
@@ -538,7 +548,7 @@ testMountArchiveAndChangeDirectoryNotificationInvalidArchive(done: () => void) {
   const tasks = await FileTasks.create(
       fileManager.volumeManager, fileManager.metadataModel,
       fileManager.directoryModel, fileManager.ui, mockFileTransferController,
-      [], mockTaskHistory, fileManager.progressCenter,
+      [], mockTaskHistory, fileManager.crostini, fileManager.progressCenter,
       fileManager.taskController);
 
   fileManager.volumeManager.mountArchive = function(_url, _password) {
@@ -576,7 +586,7 @@ testMountArchiveAndChangeDirectoryNotificationCancelPassword(done: () => void) {
   const tasks = await FileTasks.create(
       fileManager.volumeManager, fileManager.metadataModel,
       fileManager.directoryModel, fileManager.ui, mockFileTransferController,
-      [], mockTaskHistory, fileManager.progressCenter,
+      [], mockTaskHistory, fileManager.crostini, fileManager.progressCenter,
       fileManager.taskController);
 
   fileManager.volumeManager.mountArchive = function(_url, _password) {
@@ -620,7 +630,7 @@ testMountArchiveAndChangeDirectoryNotificationEncryptedArchive(
   const tasks = await FileTasks.create(
       fileManager.volumeManager, fileManager.metadataModel,
       fileManager.directoryModel, fileManager.ui, mockFileTransferController,
-      [], mockTaskHistory, fileManager.progressCenter,
+      [], mockTaskHistory, fileManager.crostini, fileManager.progressCenter,
       fileManager.taskController);
 
   fileManager.volumeManager.mountArchive = function(

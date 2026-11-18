@@ -40,6 +40,8 @@
 #include "ui/gfx/image/image.h"
 #include "ui/gfx/image/image_skia_operations.h"
 #include "ui/gfx/paint_vector_icon.h"
+#include "fydeos/switches/urls/urls_constants.h"
+#include "fydeos/misc/fydeos_release_note_url.h"
 #include "ui/message_center/message_center.h"
 
 namespace ash {
@@ -197,8 +199,8 @@ void EolNotification::Click(const std::optional<int>& button_index,
     switch (*button_index) {
       case BUTTON_MORE_INFO: {
         const GURL url(dismiss_pref_ == ash::prefs::kEolNotificationDismissed
-                           ? ash::external_urls::kEolNotificationURL
-                           : ash::external_urls::kAutoUpdatePolicyURL);
+                           ? (fydeos::constants::kEolNotificationURL)
+                           : fydeos::misc::BuildFydeReleaseNoteUrlWithPath());
         // Show eol link.
         NewWindowDelegate::GetInstance()->OpenUrl(
             url, NewWindowDelegate::OpenUrlFrom::kUserInteraction,

@@ -32,6 +32,8 @@ class TouchSelectionMenuRunnerChromeOS
 
   ~TouchSelectionMenuRunnerChromeOS() override;
 
+  void HandleSendTextToAI(const std::u16string& text) override;
+
  private:
   // Called asynchronously with the result from the container.
   void OpenMenuWithTextSelectionAction(
@@ -57,6 +59,10 @@ class TouchSelectionMenuRunnerChromeOS
                 const gfx::Size& handle_image_size,
                 aura::Window* context,
                 bool can_paste) override;
+
+  bool CanHandleSendTextToAI();
+
+  gfx::Rect anchor_rect_;
 
   // Factory used for cancelling in-flight OpenMenu requests.
   base::WeakPtrFactory<TouchSelectionMenuRunnerChromeOS>

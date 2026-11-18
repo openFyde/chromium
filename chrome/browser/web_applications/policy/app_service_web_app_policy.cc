@@ -52,7 +52,10 @@ constexpr auto kSystemWebAppsMapping =
          {"boca", ash::SystemWebAppType::BOCA},
          {"app_mall", ash::SystemWebAppType::MALL},
          {"recorder", ash::SystemWebAppType::RECORDER},
-         {"graduation", ash::SystemWebAppType::GRADUATION}});
+         {"fyde_assistant", ash::SystemWebAppType::FYDE_ASSISTANT},
+         {"graduation", ash::SystemWebAppType::GRADUATION},
+         {"text_editor", ash::SystemWebAppType::TEXT_EDITOR},
+         {"usb_imager", ash::SystemWebAppType::kUsbImager}});
 // LINT.ThenChange(//depot/google3/java/com/google/chrome/cros/policyconverter/ChromePolicySettingsProcessor.java)
 
 constexpr ash::SystemWebAppType GetMaxSystemWebAppType() {

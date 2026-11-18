@@ -12,6 +12,8 @@
 #include "chrome/browser/apps/app_service/app_service_proxy.h"
 #include "chrome/browser/apps/app_service/menu_util.h"
 #include "chrome/browser/ash/crostini/crostini_features.h"
+#include "chrome/browser/ash/crostini/crostini_package_service.h"
+#include "chrome/browser/ash/crostini/crostini_package_service_factory.h"
 #include "chrome/browser/ash/crostini/crostini_util.h"
 #include "chrome/grit/chrome_unscaled_resources.h"
 #include "chrome/grit/generated_resources.h"
@@ -90,6 +92,14 @@ void CrostiniApps::LaunchAppWithIntent(const std::string& app_id,
       }).Then(std::move(callback)));
 }
 
+void CrostiniApps::Uninstall(const std::string& app_id,
+                             UninstallSource uninstall_source,
+                             bool clear_site_data,
+                             bool report_abuse) {
+  crostini::CrostiniPackageServiceFactory::GetForProfile(profile())
+      ->QueueUninstallApplication(app_id);
+}
+
 void CrostiniApps::GetMenuModel(const std::string& app_id,
                                 MenuType menu_type,
                                 int64_t display_id,
@@ -99,6 +109,10 @@ void CrostiniApps::GetMenuModel(const std::string& app_id,
   if (menu_type == MenuType::kShelf) {
     AddCommandItem(ash::APP_CONTEXT_MENU_NEW_WINDOW, IDS_APP_LIST_NEW_WINDOW,
                    menu_items);
+  }
+
+  if (crostini::IsUninstallable(profile(), app_id)) {
+    AddCommandItem(ash::UNINSTALL, IDS_APP_LIST_UNINSTALL_ITEM, menu_items);
   }
 
   if (ShouldAddOpenItem(app_id, menu_type, profile())) {
@@ -137,6 +151,9 @@ void CrostiniApps::CreateAppOverrides(
   // Per crbug.com/40624403, Crostini apps aren't going to be added in App
   // Management.
   app->show_in_management = false;
+
+  app->allow_uninstall =
+      crostini::IsUninstallable(profile(), registration.app_id());
 }
 
 }  // namespace apps

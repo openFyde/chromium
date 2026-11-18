@@ -100,6 +100,9 @@
 #if !defined(OFFICIAL_BUILD)
 #include "chrome/browser/ash/system_web_apps/apps/sample_system_web_app_info.h"
 #endif  // !defined(OFFICIAL_BUILD)
+#include "chrome/browser/ash/system_web_apps/apps/fyde_assistant_app_info.h"
+#include "chrome/browser/ash/system_web_apps/apps/text_editor_app_info.h"
+#include "chrome/browser/ash/system_web_apps/apps/usb_imager_system_web_app_info.h"
 
 namespace ash {
 
@@ -155,6 +158,11 @@ SystemWebAppDelegateMap CreateSystemWebApps(Profile* profile) {
 #if !defined(OFFICIAL_BUILD)
   info_vec.push_back(std::make_unique<SampleSystemAppDelegate>(profile));
 #endif  // !defined(OFFICIAL_BUILD)
+  if (base::FeatureList::IsEnabled(features::kFydeAssistant)) {
+    info_vec.push_back(std::make_unique<FydeAssistantAppDelegate>(profile));
+  }
+  info_vec.push_back(std::make_unique<TextEditorAppDelegate>(profile));
+  info_vec.push_back(std::make_unique<UsbImagerSystemAppDelegate>(profile));
 
   SystemWebAppDelegateMap delegate_map;
   for (auto& info : info_vec) {

@@ -16,6 +16,7 @@
 #include "chrome/browser/ash/app_list/search/app_zero_state_provider.h"
 #include "chrome/browser/ash/app_list/search/arc/arc_app_shortcuts_search_provider.h"
 #include "chrome/browser/ash/app_list/search/arc/arc_playstore_search_provider.h"
+#include "chrome/browser/ash/app_list/search/ask_fydeos_ai_provider.h"
 #include "chrome/browser/ash/app_list/search/desks_admin_template_provider.h"
 #include "chrome/browser/ash/app_list/search/files/drive_search_provider.h"
 #include "chrome/browser/ash/app_list/search/files/file_search_provider.h"
@@ -118,6 +119,8 @@ std::unique_ptr<SearchController> CreateSearchController(
   if (ash::personalization_app::CanSeeWallpaperOrPersonalizationApp(profile)) {
     controller->AddProvider(std::make_unique<PersonalizationProvider>(profile));
   }
+
+  controller->AddProvider(std::make_unique<AskFydeOSAIProvider>(profile));
 
   return controller;
 }

@@ -1,0 +1,23 @@
+import("//build/config/chromeos/ui_mode.gni")
+
+assert(is_chromeos, "Text Editor is ChromeOS only")
+
+static_library("text_editor_ui") {
+  sources = [
+    "text_editor_app_ui_delegate.h",
+    "text_editor_app_webui_handler.cc",
+    "text_editor_app_webui_handler.h",
+    "text_editor_ui.cc",
+    "text_editor_ui.h",
+    "url_constants.cc",
+    "url_constants.h",
+  ]
+
+  deps = [
+    "//ash/webui/common:trusted_types_util",
+    "//ash/webui/text_editor_ui/resources:resources",
+    "//chromeos/ash/components/system_web_apps:system_web_app_type",
+    "//content/public/browser",
+    "//ui/webui",
+  ]
+}

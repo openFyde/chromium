@@ -298,6 +298,9 @@ bool IsPdfSaveToDriveEnabled(content::BrowserContext* context) {
   switch (user->GetType()) {
     case user_manager::UserType::kRegular:
     case user_manager::UserType::kChild:
+    case user_manager::UserType::kFlintAccount:
+    case user_manager::UserType::kFydeAccount:
+    case user_manager::UserType::kFydeChild:
       // These are regular user sessions.
       break;
     case user_manager::UserType::kGuest:

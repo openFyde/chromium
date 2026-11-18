@@ -10,7 +10,7 @@ build_webui("build") {
   grd_prefix = "ash_shortcut_customization_app"
 
   static_files = [
-    "app_icon_192.png",
+    "fydeos/app_icon_192.png",
     "index.html",
   ]
 

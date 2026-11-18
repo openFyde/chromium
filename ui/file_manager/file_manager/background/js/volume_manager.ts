@@ -11,7 +11,10 @@ import {str} from '../../common/js/translations.js';
 import {debug, promisify, timeoutPromise} from '../../common/js/util.js';
 import type {FileSystemType, Source} from '../../common/js/volume_manager_types.js';
 import {COMPUTERS_DIRECTORY_PATH, getMediaViewRootTypeFromVolumeId, getRootTypeFromVolumeType, MediaViewRootType, RootType, SHARED_DRIVES_DIRECTORY_PATH, VolumeError, VolumeType} from '../../common/js/volume_manager_types.js';
-import {addVolume, removeVolume} from '../../state/ducks/volumes.js';
+import {addDualBootDisk, mountDualBootDisk, removeDualBootDisk, unmountDualBootDisk} from '../../state/ducks/dual_boot_disks.js';
+import {changeDirectory} from '../../state/ducks/current_directory.js';
+import {refreshNavigationRoots} from '../../state/ducks/navigation.js';
+import {addVolume, removeVolume, updateVolumeLabel} from '../../state/ducks/volumes.js';
 import {getStore} from '../../state/store.js';
 
 import {EntryLocation} from './entry_location_impl.js';
@@ -26,6 +29,83 @@ import {VolumeInfoList} from './volume_info_list.js';
 const TIMEOUT = 15 * 60 * 1000;
 
 const TIMEOUT_STR_REQUEST_FILE_SYSTEM = 'timeout(requestFileSystem)';
+
+/**
+ * Dual-boot disk device paths reported as already mounted but not yet
+ * matched to a store volume.  Populated by getDualBootDisks, consumed
+ * by handleDualBootVolumeReady_.
+ */
+const pendingMountedDualBootPaths = new Set<string>();
+
+/**
+ * Volume ID of a dual-boot disk the user just clicked to mount.
+ * After the volume's resolveDisplayRoot completes, we navigate to it.
+ */
+let pendingDualBootNavigation: string|null = null;
+
+/**
+ * Called from the resolveDisplayRoot callback to handle dual-boot volume
+ * matching and auto-navigation.
+ */
+function handleDualBootVolumeReady_(
+    volumeInfo: VolumeInfo,
+    volumeMetadata: chrome.fileManagerPrivate.VolumeMetadata) {
+  // If the user just clicked a dual-boot disk to mount, navigate to it.
+  if (pendingDualBootNavigation === volumeMetadata.volumeId) {
+    pendingDualBootNavigation = null;
+    const rootKey = volumeInfo.displayRoot?.toURL();
+    if (rootKey) {
+      // Use setTimeout to let the addVolume reducer finish populating the
+      // volume (including rootKey) in the store first.
+      setTimeout(() => {
+        getStore().dispatch(changeDirectory({toKey: rootKey}));
+      }, 0);
+    }
+  }
+
+  // Match this volume to a dual-boot disk, either via pending mounted
+  // paths or directly from dualBootDisks state.  The direct state check
+  // makes this timing-independent: it works regardless of whether
+  // getDualBootDisks callback has already consumed pendingMountedDualBootPaths.
+  const srcPath = volumeMetadata.sourcePath || '';
+  const dualBootDisks = getStore().getState().dualBootDisks;
+  let matchedDevicePath: string|null = null;
+
+  // Match by devicePath (sysfs path).
+  if (dualBootDisks[srcPath]) {
+    matchedDevicePath = srcPath;
+  } else {
+    // Fallback: match by filePath (block device path).
+    for (const [devPath, disk] of Object.entries(dualBootDisks)) {
+      if (disk.filePath === srcPath) {
+        matchedDevicePath = devPath;
+        break;
+      }
+    }
+  }
+
+  if (matchedDevicePath) {
+    const disk = dualBootDisks[matchedDevicePath]!;
+    // Mark the disk as mounted if not already.
+    if (!disk.volumeId) {
+      getStore().dispatch(mountDualBootDisk({
+        devicePath: matchedDevicePath,
+        volumeId: volumeMetadata.volumeId,
+        mountPath: '',
+      }));
+    }
+    if (disk.label) {
+      getStore().dispatch(updateVolumeLabel({
+        volumeId: volumeMetadata.volumeId,
+        label: disk.label,
+      }));
+    }
+    getStore().dispatch(refreshNavigationRoots());
+    // Clean up pending entries if present.
+    pendingMountedDualBootPaths.delete(matchedDevicePath);
+    pendingMountedDualBootPaths.delete(srcPath);
+  }
+}
 
 /**
  * A list of RequestType
@@ -95,6 +175,17 @@ export async function createVolumeInfo(
       break;
   }
 
+  // For dual-boot disk volumes, use the sidebar label (which has a better
+  // fallback chain: device_label → file_system_type → "Windows Disk") so that
+  // the path bar and sidebar show the same name.
+  const dualBootDisks = getStore().getState().dualBootDisks;
+  for (const disk of Object.values(dualBootDisks)) {
+    if (disk.volumeId === volumeMetadata.volumeId) {
+      localizedLabel = disk.label;
+      break;
+    }
+  }
+
   debug(`Getting file system '${volumeMetadata.volumeId}'`);
   return timeoutPromise(
              new Promise<DirectoryEntry>((resolve, reject) => {
@@ -133,6 +224,7 @@ export async function createVolumeInfo(
         // to interfere the startup time.
         volumeInfo.resolveDisplayRoot(() => {
           getStore().dispatch(addVolume(volumeInfo, volumeMetadata));
+          handleDualBootVolumeReady_(volumeInfo, volumeMetadata);
         });
         return volumeInfo;
       })
@@ -242,6 +334,10 @@ export class VolumeManager extends FilesEventTarget<VolumeManagerEventMap> {
     // waitForInitialization_ above.
     chrome.fileManagerPrivate.onMountCompleted.addListener(
         this.onMountCompleted_.bind(this));
+
+    // Listen for FydeOS dual-boot disk detection events.
+    chrome.fileManagerPrivate.onDeviceChanged.addListener(
+        this.onDeviceChanged_.bind(this));
   }
 
   /**
@@ -371,9 +467,88 @@ export class VolumeManager extends FilesEventTarget<VolumeManagerEventMap> {
       if (volumeMetadataList.length === 0) {
         finishInitialization();
       }
+
+      // Query for FydeOS dual-boot host disk partitions (both mounted and
+      // unmounted).  This is a synchronous query that does not depend on event
+      // timing, so it reliably populates the sidebar on startup.
+      chrome.fileManagerPrivate.getDualBootDisks((disks) => {
+        if (!disks || disks.length === 0) {
+          return;
+        }
+        // Add all disks to state immediately so sidebar shows them.
+        for (const disk of disks) {
+          getStore().dispatch(addDualBootDisk({
+            devicePath: disk.devicePath,
+            filePath: disk.deviceFilePath || disk.devicePath,
+            label: disk.deviceLabel || '',
+          }));
+        }
+        // Record mounted disks for matching in resolveDisplayRoot.
+        for (const disk of disks) {
+          if (disk.isAlreadyMounted) {
+            pendingMountedDualBootPaths.add(disk.devicePath);
+          }
+        }
+        // Match against volumeMetadataList — some volumes' resolveDisplayRoot
+        // may have already fired before this callback.
+        const diskLabelByPath = new Map<string, string>();
+        for (const disk of disks) {
+          diskLabelByPath.set(disk.devicePath, disk.deviceLabel || '');
+        }
+        if (pendingMountedDualBootPaths.size > 0) {
+          for (const vm of volumeMetadataList) {
+            const srcPath = vm.sourcePath || '';
+            if (pendingMountedDualBootPaths.has(srcPath)) {
+              pendingMountedDualBootPaths.delete(srcPath);
+              getStore().dispatch(mountDualBootDisk({
+                devicePath: srcPath,
+                volumeId: vm.volumeId,
+                mountPath: '',
+              }));
+
+              const diskLabel = diskLabelByPath.get(srcPath);
+              if (diskLabel) {
+                getStore().dispatch(updateVolumeLabel({
+                  volumeId: vm.volumeId,
+                  label: diskLabel,
+                }));
+              }
+            }
+          }
+        }
+        getStore().dispatch(refreshNavigationRoots());
+      });
     } catch (error) {
       finishInitialization();
       throw error;
+    }
+  }
+
+  /**
+   * Event handler for fileManagerPrivate.onDeviceChanged.  Handles the
+   * FydeOS-specific DUAL_BOOT_DISK_DETECTED event to add/remove unmounted
+   * dual-boot host disk partitions from the store so they appear in the
+   * Files app sidebar.
+   */
+  private onDeviceChanged_(event: chrome.fileManagerPrivate.DeviceEvent) {
+    const DeviceEventType = chrome.fileManagerPrivate.DeviceEventType;
+    if (event.type === DeviceEventType.DUAL_BOOT_DISK_DETECTED) {
+      getStore().dispatch(addDualBootDisk({
+        devicePath: event.devicePath,
+        filePath: event.deviceFilePath || event.devicePath,
+        label: event.deviceLabel || '',
+      }));
+      getStore().dispatch(refreshNavigationRoots());
+    } else if (event.type === DeviceEventType.REMOVED) {
+      // If the device hosting dual-boot partitions is somehow removed, clean up.
+      const state = getStore().getState();
+      for (const disk of Object.values(state.dualBootDisks)) {
+        if (disk.devicePath.startsWith(event.devicePath) ||
+            event.devicePath.startsWith(
+                disk.devicePath.replace(/p?\d+$/, ''))) {
+          getStore().dispatch(removeDualBootDisk({devicePath: disk.devicePath}));
+        }
+      }
     }
   }
 
@@ -401,6 +576,21 @@ export class VolumeManager extends FilesEventTarget<VolumeManagerEventMap> {
           case VolumeError.UNKNOWN_FILESYSTEM:
           case VolumeError.UNSUPPORTED_FILESYSTEM: {
             debug(`Mounted '${sourcePath}' as '${volumeId}'`);
+            for (const [key, disk] of Object.entries(
+                     getStore().getState().dualBootDisks)) {
+              if (disk.filePath === sourcePath ||
+                  key === sourcePath) {
+                getStore().dispatch(mountDualBootDisk({
+                  devicePath: key,
+                  volumeId: volumeId,
+                  mountPath: '',
+                }));
+                getStore().dispatch(refreshNavigationRoots());
+                // Remember to navigate after resolveDisplayRoot completes.
+                pendingDualBootNavigation = volumeId;
+                break;
+              }
+            }
             if (volumeMetadata.hidden) {
               debug(`Mount discarded for hidden volume: '${volumeId}'`);
               this.finishRequest_(requestKey, volumeError);
@@ -462,6 +652,15 @@ export class VolumeManager extends FilesEventTarget<VolumeManagerEventMap> {
                   'externally-unmounted', {detail: volumeInfo}));
             } else {
               debug(`Unmounted '${volumeId}'`);
+            }
+            for (const [key, disk] of Object.entries(
+                     getStore().getState().dualBootDisks)) {
+              if (disk.volumeId === volumeId) {
+                getStore().dispatch(
+                    unmountDualBootDisk({devicePath: key}));
+                getStore().dispatch(refreshNavigationRoots());
+                break;
+              }
             }
             getStore().dispatch(removeVolume(volumeId));
             this.volumeInfoList.remove(volumeId);
@@ -596,6 +795,10 @@ export class VolumeManager extends FilesEventTarget<VolumeManagerEventMap> {
     if (isFakeEntry(entry)) {
       const rootType = getRootType(entry);
       assert(rootType);
+
+      if (rootType === RootType.FYDEDROP) {
+        return new EntryLocation(volumeInfo, rootType, true, false);
+      }
 
       // Aggregated views like RECENTS and TRASH exist as fake entries but may
       // actually defer their logic to some underlying implementation or

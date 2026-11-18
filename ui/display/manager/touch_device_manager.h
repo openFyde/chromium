@@ -163,6 +163,11 @@ class DISPLAY_MANAGER_EXPORT TouchDeviceManager {
   void AddTouchAssociation(const ui::TouchscreenDevice& device,
                            int64_t display_id);
 
+  // Pins the touch device |device| to the display identified by |display_id|.
+  // A pin records an explicit user choice and outranks every association
+  // heuristic, including the internal device typing.
+  void AddUserPin(const ui::TouchscreenDevice& device, int64_t display_id);
+
   // Clears any touch calibration data associated with the pair, touch device
   // identified by |device| and display identified by |display_id|.
   // NOTE: This does not disassociate the pair, it only resets the calibration
@@ -207,6 +212,10 @@ class DISPLAY_MANAGER_EXPORT TouchDeviceManager {
   void RegisterTouchAssociations(const TouchAssociationMap& touch_associations,
                                  const PortAssociationMap& port_associations);
 
+  // Registers the user pins retrieved from the persistent store. This function
+  // is used to initialize the TouchDeviceManager on system start up.
+  void RegisterUserPins(const ActiveTouchAssociationMap& pins);
+
   const TouchAssociationMap& touch_associations() const {
     return touch_associations_;
   }
@@ -215,8 +224,13 @@ class DISPLAY_MANAGER_EXPORT TouchDeviceManager {
     return port_associations_;
   }
 
+  const ActiveTouchAssociationMap& user_pins() const { return user_pins_; }
+
  private:
   friend class test::TouchDeviceManagerTestApi;
+
+  void AssociateFromUserPins(std::vector<ManagedDisplayInfo*>* displays,
+                             std::vector<ui::TouchscreenDevice>* devices);
 
   void AssociateInternalDevices(std::vector<ManagedDisplayInfo*>* displays,
                                 std::vector<ui::TouchscreenDevice>* devices);
@@ -259,6 +273,11 @@ class DISPLAY_MANAGER_EXPORT TouchDeviceManager {
   // another except based on the port they are connected via. We use the
   // EVIOCGPHYS information of the touch device to get the port information.
   PortAssociationMap port_associations_;
+
+  // A mapping of touch devices, identified including the port they are
+  // connected via, to the display the user explicitly mapped them to. Only the
+  // touchscreen mapping experience writes to this map.
+  ActiveTouchAssociationMap user_pins_;
 
   // A mapping between touch devices(identified by their TouchDeviceIdentifier)
   //  and display ids of the display that they are currently associated with.

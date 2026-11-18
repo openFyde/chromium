@@ -28,6 +28,11 @@ export enum EntryType {
 
   // Root for the Recent.
   RECENT = 'RECENT',
+
+  FYDEDROP = 'fydedrop',
+
+  // An unmounted FydeOS dual-boot host disk partition.
+  DUAL_BOOT_DISK = 'dual_boot_disk',
 }
 
 /**
@@ -275,6 +280,7 @@ export enum NavigationSection {
   TRASH = 'trash',
   ANDROID_APPS = 'android_apps',
   REMOVABLE = 'removable',
+  DUAL_BOOT = 'dual_boot',
 }
 
 export enum NavigationType {
@@ -287,6 +293,8 @@ export enum NavigationType {
   DRIVE = 'drive',
   ANDROID_APPS = 'android_apps',
   TRASH = 'trash',
+  FYDEDROP = 'fydedrop',
+  DUAL_BOOT_DISK = 'dual_boot_disk',
 }
 
 /**
@@ -389,6 +397,20 @@ export interface AndroidApp {
 /**
  * Files app's state.
  */
+/** Represents a FydeOS dual-boot host disk partition. */
+export interface DualBootDisk {
+  /** Sysfs device path for identification. */
+  devicePath: string;
+  /** Block device file path for mounting (e.g. /dev/nvme0n1p3). */
+  filePath: string;
+  /** Partition label shown to the user. */
+  label: string;
+  /** Volume ID when mounted, empty when unmounted. */
+  volumeId?: string;
+  /** Mount path when mounted (e.g. /media/removable/...). */
+  mountPath?: string;
+}
+
 export interface State {
   allEntries: Record<FileKey, FileData>;
   currentDirectory: CurrentDirectory|undefined;
@@ -401,6 +423,8 @@ export interface State {
   uiEntries: FileKey[];
   folderShortcuts: FileKey[];
   androidApps: Record<string, AndroidApp>;
+  /** Unmounted dual-boot host disk partitions, keyed by device path. */
+  dualBootDisks: Record<string, DualBootDisk>;
   bulkPinning?: chrome.fileManagerPrivate.BulkPinProgress;
   preferences?: chrome.fileManagerPrivate.Preferences;
 }

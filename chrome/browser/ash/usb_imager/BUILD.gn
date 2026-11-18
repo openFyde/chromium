@@ -1,0 +1,51 @@
+import("//build/config/chromeos/ui_mode.gni")
+
+assert(is_chromeos, "USB Imager is ash-chrome only")
+
+static_library("usb_imager") {
+  sources = [
+    "device_lister.cc",
+    "device_lister.h",
+    "flash_controller.cc",
+    "flash_controller.h",
+    "image_inspector.cc",
+    "image_inspector.h",
+    "usb_imager_page_handler.cc",
+    "usb_imager_page_handler.h",
+  ]
+
+  deps = [
+    "//ash/webui/usb_imager_ui/mojom",
+    "//base",
+    "//chrome/app:generated_resources",
+    "//chrome/app:generated_resources_grit",
+    "//chromeos/ash/components/dbus/image_burner",
+    "//chromeos/ash/components/disks",
+    "//content/public/browser",
+    "//mojo/public/cpp/bindings",
+    "//ui/base",
+    "//ui/shell_dialogs",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+
+  sources = [
+    "device_lister_unittest.cc",
+    "flash_controller_unittest.cc",
+    "image_inspector_unittest.cc",
+  ]
+
+  deps = [
+    ":usb_imager",
+    "//ash/webui/usb_imager_ui/mojom",
+    "//base",
+    "//base/test:test_support",
+    "//chromeos/ash/components/dbus/image_burner",
+    "//chromeos/ash/components/disks",
+    "//chromeos/ash/components/disks:test_support",
+    "//testing/gtest",
+    "//third_party/zlib/google:zip",
+  ]
+}

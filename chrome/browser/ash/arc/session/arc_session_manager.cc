@@ -81,6 +81,7 @@
 #include "content/public/common/content_features.h"
 #include "content/public/common/content_switches.h"
 #include "ui/display/types/display_constants.h"
+#include "fydeos/switches/arc/arc_switches.h"
 
 // Enable VLOG level 1.
 #undef ENABLED_VLOG_LEVEL
@@ -133,6 +134,10 @@ void MaybeUpdateOptInCancelUMA(const ArcSupportHost* support_host) {
 // switch kArcForceShowPlayStoreApp.
 bool ShouldLaunchPlayStoreApp(Profile* profile,
                               bool oobe_or_assistant_wizard_start) {
+  if (profile->IsFydeProfile()) {
+    return false;
+  }
+
   if (!IsPlayStoreAvailable()) {
     return false;
   }
@@ -631,7 +636,13 @@ void ArcSessionManager::OnProvisioningFinished(
   // and |State::Active| is not guaranteed to be set here.
   // prefs::kArcDataRemoveRequested also can be active for now.
 
-  const bool provisioning_successful = result.is_success();
+  // ---***FYDEOS BEGIN***---
+  const bool is_fyde_profile = profile_ && profile_->IsFydeProfile();
+  const bool provisioning_successful = result.is_success() || is_fyde_profile;
+  if (is_fyde_profile) {
+    provisioning_reported_ = false;
+  }
+  // ---***FYDEOS END***---
   if (provisioning_reported_) {
     // We don't expect success ArcProvisioningResult to be reported twice
     // or reported after an error.
@@ -647,8 +658,10 @@ void ArcSessionManager::OnProvisioningFinished(
     scoped_opt_in_tracker_->TrackError();
   }
 
+  // ---***FYDEOS BEGIN***---
   if (result.general_error() ==
-      mojom::GeneralSignInError::CHROME_SERVER_COMMUNICATION_ERROR) {
+      mojom::GeneralSignInError::CHROME_SERVER_COMMUNICATION_ERROR && !is_fyde_profile) {
+  // ---***FYDEOS END***---
     // TODO(poromov): Consider ARC PublicSession offline mode.
     // Currently ARC session will be exited below, while the main user session
     // will be kept alive without Android apps.
@@ -667,6 +680,8 @@ void ArcSessionManager::OnProvisioningFinished(
                              provisioning_successful, profile_);
     UpdateProvisioningStatusUMA(GetProvisioningStatus(result), profile_);
 
+    // ---***FYDEOS BEGIN***---
+  if (!is_fyde_profile) {
     if (result.gms_sign_in_error()) {
       UpdateProvisioningSigninResultUMA(
           GetSigninErrorResult(result.gms_sign_in_error().value()), profile_);
@@ -678,6 +693,8 @@ void ArcSessionManager::OnProvisioningFinished(
           GetDpcErrorResult(result.cloud_provision_flow_error().value()),
           profile_);
     }
+  }
+    // ---***FYDEOS END***---
 
     if (!provisioning_successful) {
       UpdateOptInCancelUMA(OptInCancelReason::PROVISIONING_FAILED);
@@ -1155,7 +1172,7 @@ void ArcSessionManager::AllowActivation(AllowActivationReason reason) {
 
   activation_is_allowed_ = true;
   if (state_ == State::READY) {
-    StartArcForRegularBoot();
+    StartArcForRegularBootAfterSeconds(fydeos::switches::GetFydeOSArcDelay());
   }
 }
 
@@ -1300,7 +1317,7 @@ void ArcSessionManager::RequestEnableImpl() {
   if (skip_terms_of_service_negotiation) {
     state_ = State::READY;
     if (activation_is_allowed_) {
-      StartArcForRegularBoot();
+      StartArcForRegularBootAfterSeconds(fydeos::switches::GetFydeOSArcDelay());
     } else {
       DCHECK(!activation_necessity_checker_);
       activation_necessity_checker_ =
@@ -1634,6 +1651,10 @@ void ArcSessionManager::StartArc() {
     observer.OnArcStarted();
   }
 
+  // ---***FYDEOS BEGIN***---
+  MaybeEnableArcForFydeProfile();
+  // ---***FYDEOS END***---
+
   start_time_ = base::TimeTicks::Now();
   // In case ARC started without mini-ARC |pre_start_time_| is not set.
   if (pre_start_time_.is_null()) {
@@ -1685,6 +1706,63 @@ void ArcSessionManager::StartArc() {
 
   arc_session_runner_->set_arc_signed_in(IsArcProvisioned(profile_));
   arc_session_runner_->RequestUpgrade(std::move(params));
+}
+
+// ---***FYDEOS BEGIN***---
+// fydroid starts the ARC container directly (via RequestEnable) without ever
+// setting the Play-Store-enabled pref, so Chrome integrations gated on
+// kArcEnabled stay off — notably the Files app "Play files" (Android) volume,
+// which VolumeManager only mounts while ARC is play-store-enabled. Mark ARC
+// enabled so those integrations activate. Setting the pref drives
+// NotifyArcPlayStoreEnabledChanged(true) ->
+// VolumeManager::OnArcPlayStoreEnabledChanged(true) -> MountArcRoots(); the
+// RequestEnable() it also triggers is a no-op (enable_requested_ is set).
+//
+// The write is held back until the session is ACTIVE. During the post-login
+// OOBE screens the session is only LOGGED_IN_NOT_ACTIVE, and the same pref
+// un-skips the Google/Play onboarding screens (RecommendApps, AppDownloading,
+// the Play sections of ConsolidatedConsent), which FydeOS must not show.
+// Nothing in OOBE consumes the pref, so deferring it costs nothing.
+void ArcSessionManager::MaybeEnableArcForFydeProfile() {
+  if (!profile_ || !profile_->IsFydeProfile()) {
+    return;
+  }
+  if (IsArcPlayStoreEnabledForProfile(profile_) ||
+      IsArcPlayStoreEnabledPreferenceManagedForProfile(profile_)) {
+    fyde_arc_enable_pending_ = false;
+    return;
+  }
+  auto* session_manager = session_manager::SessionManager::Get();
+  if (!session_manager || session_manager->session_state() !=
+                              session_manager::SessionState::ACTIVE) {
+    // Retried from OnSessionStateChanged() once OOBE hands over to the session.
+    fyde_arc_enable_pending_ = true;
+    return;
+  }
+  fyde_arc_enable_pending_ = false;
+  SetArcPlayStoreEnabledForProfile(profile_, true);
+}
+
+void ArcSessionManager::OnSessionStateChanged() {
+  if (fyde_arc_enable_pending_) {
+    MaybeEnableArcForFydeProfile();
+  }
+}
+// ---***FYDEOS END***---
+
+void ArcSessionManager::StartArcForRegularBootAfterSeconds(int64_t sec) {
+  if (sec == 0) {
+    StartArcForRegularBoot();
+    return;
+  }
+  if (sec > 999) {
+    return;
+  }
+  base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(
+          FROM_HERE,
+          base::BindOnce(&ArcSessionManager::StartArcForRegularBoot,
+            weak_ptr_factory_.GetWeakPtr()),
+          base::Seconds(sec));
 }
 
 void ArcSessionManager::StartArcForRegularBoot() {

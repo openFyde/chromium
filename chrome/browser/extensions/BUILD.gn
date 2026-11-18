@@ -635,8 +635,11 @@ source_set("extensions") {
     "//ui/menus",
     "//ui/native_window_tracker",
     "//ui/shell_dialogs",
+    "//fydeos/build/config:buildflags",
+    "//fydeos/switches",
   ]
   public_deps = [
+    "//chrome/browser/extensions/api/image_writer_private:image_writer_extractors",
     "//chrome/browser/extensions/api/messaging",
     "//chrome/browser/media/webrtc",
     "//chrome/browser/supervised_user",
@@ -750,10 +753,6 @@ source_set("extensions") {
       "api/file_system/file_entry_picker.h",
       "api/image_writer_private/destroy_partitions_operation.cc",
       "api/image_writer_private/destroy_partitions_operation.h",
-      "api/image_writer_private/error_constants.cc",
-      "api/image_writer_private/error_constants.h",
-      "api/image_writer_private/extraction_properties.cc",
-      "api/image_writer_private/extraction_properties.h",
       "api/image_writer_private/image_writer_private_api.cc",
       "api/image_writer_private/image_writer_private_api.h",
       "api/image_writer_private/image_writer_utility_client.cc",
@@ -764,16 +763,10 @@ source_set("extensions") {
       "api/image_writer_private/operation_manager.h",
       "api/image_writer_private/removable_storage_provider.cc",
       "api/image_writer_private/removable_storage_provider.h",
-      "api/image_writer_private/tar_extractor.cc",
-      "api/image_writer_private/tar_extractor.h",
       "api/image_writer_private/write_from_file_operation.cc",
       "api/image_writer_private/write_from_file_operation.h",
       "api/image_writer_private/write_from_url_operation.cc",
       "api/image_writer_private/write_from_url_operation.h",
-      "api/image_writer_private/xz_extractor.cc",
-      "api/image_writer_private/xz_extractor.h",
-      "api/image_writer_private/zip_extractor.cc",
-      "api/image_writer_private/zip_extractor.h",
       "api/language_settings_private/language_settings_private_api.cc",
       "api/language_settings_private/language_settings_private_api.h",
       "api/language_settings_private/language_settings_private_delegate.cc",
@@ -1563,6 +1556,11 @@ source_set("extensions") {
     if (enterprise_cloud_content_analysis) {
       deps += [ "//components/enterprise/common/proto:browser_events_proto" ]
     }
+
+    if (is_chromeos) {
+      deps += [ "//fydeos/extensions/browser" ]
+    }
+
   }  # if (enable_extensions)
 
   if (enable_printing) {

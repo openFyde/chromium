@@ -15,10 +15,12 @@
 #include "base/command_line.h"
 #include "base/containers/span.h"
 #include "base/feature_list.h"
+#include "base/files/file_util.h"
 #include "base/functional/callback_helpers.h"
 #include "base/i18n/message_formatter.h"
 #include "base/no_destructor.h"
 #include "base/strings/string_split.h"
+#include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/system/sys_info.h"
 #include "chrome/browser/ash/arc/arc_util.h"
@@ -42,12 +44,23 @@
 #include "components/signin/public/identity_manager/tribool.h"
 #include "components/strings/grit/components_branded_strings.h"
 #include "components/strings/grit/components_strings.h"
+#include "components/version_info/version_info.h"
 #include "components/webui/version/version_ui_constants.h"
 #include "content/public/browser/web_ui_data_source.h"
+#include "fydeos/constants/fydeos_constants.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/webui/web_ui_util.h"
 #include "ui/chromeos/devicetype_utils.h"
 #include "ui/webui/webui_util.h"
+#include "fydeos/switches/urls/urls_constants.h"
+#include "fydeos/switches/license/license_switches.h"
+#include "chromeos/version/version_loader.h"
+#include "fydeos/prefs/fydeos_pref_names.h"
+
+#if BUILDFLAG(FYDEOS_DEVICE)
+#include "chromeos/ash/components/system/statistics_provider.h"
+#include "fydeos/switches/services/services_switches.h"
+#endif
 
 namespace ash::settings {
 
@@ -195,14 +208,41 @@ std::string GetDeviceManager() {
   return connector->GetEnterpriseDomainManager();
 }
 
+// fydroid: read one key from a host-generated ARC property file. These
+// chronos-readable copies carry the values the container actually sees
+// (arc-setup syncs identity keys into them from the mounted images; the
+// raw image files are 0600 android-root and unreadable here).
+std::string ReadFydroidProp(const base::FilePath& prop_file,
+                            std::string_view key) {
+  std::string contents;
+  if (!base::ReadFileToString(prop_file, &contents)) {
+    return std::string();
+  }
+  const std::string prefix = std::string(key) + "=";
+  for (std::string_view line : base::SplitStringPiece(
+           contents, "\n", base::TRIM_WHITESPACE, base::SPLIT_WANT_NONEMPTY)) {
+    if (base::StartsWith(line, prefix)) {
+      return std::string(line.substr(prefix.size()));
+    }
+  }
+  return std::string();
+}
+
+// fydroid: the incrementals look like "eng.simon.20260722.140559"; only
+// the last component distinguishes builds, so About shows just that.
+std::string_view LastDotComponent(std::string_view value) {
+  size_t pos = value.rfind('.');
+  return pos == std::string_view::npos ? value : value.substr(pos + 1);
+}
+
 }  // namespace
 
 AboutSection::AboutSection(Profile* profile,
                            SearchTagRegistry* search_tag_registry,
                            PrefService* pref_service)
     : OsSettingsSection(profile, search_tag_registry),
-      pref_service_(pref_service),
-      crostini_subsection_(profile, search_tag_registry, pref_service) {
+      pref_service_(pref_service) {
+      // crostini_subsection_(profile, search_tag_registry, pref_service) {
   SearchTagRegistry::ScopedTagUpdater updater = registry()->StartUpdate();
   updater.AddSearchTags(GetAboutSearchConcepts());
 
@@ -231,12 +271,10 @@ void AboutSection::AddLoadTimeData(content::WebUIDataSource* html_source) {
   // Top level About page strings.
   webui::LocalizedString kLocalizedStrings[] = {
       {"aboutProductLogoAlt", IDS_SHORT_PRODUCT_LOGO_ALT_TEXT},
-#if BUILDFLAG(GOOGLE_CHROME_BRANDING)
       {"aboutReportAnIssue", IDS_SETTINGS_ABOUT_PAGE_REPORT_AN_ISSUE},
       {"aboutSendFeedback", IDS_SETTINGS_ABOUT_PAGE_SEND_FEEDBACK},
       {"aboutSendFeedbackDescription",
        IDS_OS_SETTINGS_SEND_FEEDBACK_DESCRIPTION},
-#endif
       {"aboutDiagnostics", IDS_SETTINGS_ABOUT_PAGE_DIAGNOSTICS},
       {"aboutDiagnosticseDescription", IDS_OS_SETTINGS_DIAGNOSTICS_DESCRIPTION},
       {"aboutFirmwareUpdates", IDS_SETTINGS_ABOUT_PAGE_FIRMWARE_UPDATES},
@@ -348,6 +386,11 @@ void AboutSection::AddLoadTimeData(content::WebUIDataSource* html_source) {
       {"aboutUpdateToRollbackVersionDisallowed",
        IDS_SETTINGS_UPDATE_TO_ROLLBACK_VERSION_DISALLOWED},
 
+      {"aboutFydeOSOtaDisallowedRequiresOneTimePayment",
+       IDS_OS_SETTINGS_FYDEOS_OTA_DISALLOWED_REQUIRES_ONE_TIME_PAYMENT},
+      {"aboutFydeOSOtaDisallowedByLicenseValidation",
+       IDS_OS_SETTINGS_FYDEOS_OTA_DISALLOWED_BY_LICENSE_VALIDATION},
+
       // About page auto update toggle.
       {"aboutConsumerAutoUpdateToggleTitle",
        IDS_SETTINGS_ABOUT_PAGE_CONSUMER_AUTO_UPDATE_TOGGLE_TITLE},
@@ -361,8 +404,46 @@ void AboutSection::AddLoadTimeData(content::WebUIDataSource* html_source) {
        IDS_SETTINGS_ABOUT_PAGE_CONSUMER_AUTO_UPDATE_TOGGLE_TURN_OFF_BUTTON},
       {"aboutConsumerAutoUpdateToggleKeepUpdatesButton",
        IDS_SETTINGS_ABOUT_PAGE_CONSUMER_AUTO_UPDATE_TOGGLE_KEEP_UPDATES_BUTTON},
+      {"aboutFydeOSVersionWithoutLicenseState",
+       IDS_SETTINGS_ABOUT_PAGE_NEW_FYDEOS_VERSION_WITHOUT_LICENSE_STATE},
+#if BUILDFLAG(USE_FYDEOS_LICENSE)
+      {"aboutFydeOSVersion",
+       IDS_SETTINGS_ABOUT_PAGE_NEW_FYDEOS_VERSION},
+      {"aboutFydeOSLicenseStateUnlicensed",
+       IDS_SETTINGS_ABOUT_PAGE_FYDEOS_LICENSE_STATE_UNLICENSED},
+      {"aboutFydeOSLicenseStateForYouTrial",
+       IDS_SETTINGS_ABOUT_PAGE_FYDEOS_LICENSE_STATE_FOR_YOU_TRIAL},
+      {"aboutFydeOSLicenseStateForYouValid",
+       IDS_SETTINGS_ABOUT_PAGE_FYDEOS_LICENSE_STATE_FOR_YOU_VALID},
+      {"aboutFydeOSLicenseStateForYouExpired",
+       IDS_SETTINGS_ABOUT_PAGE_FYDEOS_LICENSE_STATE_FOR_YOU_EXPIRED},
+      {"aboutFydeOSLicenseStateEnterpriseTrial",
+       IDS_SETTINGS_ABOUT_PAGE_FYDEOS_LICENSE_STATE_ENTERPRISE_TRIAL},
+      {"aboutFydeOSLicenseStateEnterpriseValid",
+       IDS_SETTINGS_ABOUT_PAGE_FYDEOS_LICENSE_STATE_ENTERPRISE_VALID},
+      {"aboutFydeOSLicenseStateEnterpriseExpired",
+       IDS_SETTINGS_ABOUT_PAGE_FYDEOS_LICENSE_STATE_ENTERPRISE_EXPIRED},
+#endif
+      {"aboutFydeOSDeviceTitleLegacyIntel",
+       IDS_SETTINGS_ABOUT_PAGE_FYDEOS_DEVICE_TITLE_LEGACY_INTEL},
+      {"aboutFydeOSDeviceTitleModernIntel",
+       IDS_SETTINGS_ABOUT_PAGE_FYDEOS_DEVICE_TITLE_MODERN_INTEL},
+      {"aboutFydeOSDeviceTitleAMDGraphics",
+       IDS_SETTINGS_ABOUT_PAGE_FYDEOS_DEVICE_TITLE_AMD_GRAPHICS},
+      {"aboutFydeOSDeviceTitleIntelSlim",
+       IDS_SETTINGS_ABOUT_PAGE_FYDEOS_DEVICE_TITLE_INTEL_SLIM},
   };
   html_source->AddLocalizedStrings(kLocalizedStrings);
+
+  html_source->AddString("aboutKeepFydeOsUpdateToDate",
+      l10n_util::GetStringFUTF16(IDS_SETTINGS_ABOUT_KEEP_FYDEOS_UPDATE_TO_DATE,
+        l10n_util::GetStringUTF16(IDS_PRODUCT_OS_NAME)));
+  html_source->AddString("aboutFydeOsUpdateEnabled",
+      l10n_util::GetStringFUTF16(IDS_SETTINGS_ABOUT_FYDEOS_UPDATE_ENABLED,
+        l10n_util::GetStringUTF16(IDS_PRODUCT_OS_NAME)));
+  html_source->AddString("aboutFydeOsUpdateDisabled",
+      l10n_util::GetStringFUTF16(IDS_SETTINGS_ABOUT_FYDEOS_UPDATE_DISABLED,
+        l10n_util::GetStringUTF16(IDS_PRODUCT_OS_NAME)));
 
   html_source->AddString("aboutTPMFirmwareUpdateLearnMoreURL",
                          ash::external_urls::kTPMFirmwareUpdateLearnMoreURL);
@@ -393,6 +474,38 @@ void AboutSection::AddLoadTimeData(content::WebUIDataSource* html_source) {
 
   html_source->AddString("aboutBrowserVersion",
                          VersionUI::GetAnnotatedVersionStringForUi());
+  std::string fydeosMajorVersion = base::SysInfo::GetLsbFydeReleaseVersion();
+  if (fydeosMajorVersion == "" || fydeosMajorVersion == "unknown") {
+    fydeosMajorVersion = "";
+  } else {
+    fydeosMajorVersion = "v" + fydeosMajorVersion;
+  }
+  auto version = chromeos::version_loader::GetVersion(chromeos::version_loader::VERSION_SHORT);
+  html_source->AddString("aboutFydeOSPlatformVersion", version.value_or(""));
+  html_source->AddString("aboutFydeOSChromiumVersion", std::string(version_info::GetVersionNumber()));
+  html_source->AddString("aboutFydeOSVersionNumber", fydeosMajorVersion);
+  html_source->AddString("aboutFydeOSBoardName", base::SysInfo::GetLsbReleaseBoard());
+  const std::string fydroid_system_build =
+      ReadFydroidProp(base::FilePath("/run/arc/host_generated/build.prop"),
+                      "ro.system.build.version.incremental");
+  const std::string fydroid_vendor_build = ReadFydroidProp(
+      base::FilePath("/run/arc/host_generated/vendor_build.prop"),
+      "ro.vendor.build.version.incremental");
+  const bool has_fydroid_build =
+      !fydroid_system_build.empty() && !fydroid_vendor_build.empty();
+  html_source->AddBoolean("aboutHasFydroidBuild", has_fydroid_build);
+  html_source->AddString(
+      "aboutFydroidBuild",
+      has_fydroid_build
+          ? l10n_util::GetStringFUTF16(
+                IDS_SETTINGS_ABOUT_PAGE_FYDROID_BUILD,
+                base::UTF8ToUTF16(LastDotComponent(fydroid_system_build)),
+                base::UTF8ToUTF16(LastDotComponent(fydroid_vendor_build)))
+          : std::u16string());
+#if BUILDFLAG(USE_FYDEOS_LICENSE)
+  html_source->AddInteger("aboutFydeOSLicenseState",
+                          g_browser_process->local_state()->GetInteger(fydeos::prefs::kFydeLicenseStateType));
+#endif
   html_source->AddString(
       "aboutProductCopyright",
       base::i18n::MessageFormatter::FormatWithNumberedArgs(
@@ -428,7 +541,9 @@ void AboutSection::AddLoadTimeData(content::WebUIDataSource* html_source) {
       "endOfLifeMessage",
       l10n_util::GetStringFUTF16(IDS_SETTINGS_ABOUT_PAGE_LAST_UPDATE_MESSAGE,
                                  ui::GetChromeOSDeviceName(),
-                                 ash::external_urls::kEolNotificationURL));
+                                 base::ASCIIToUTF16(fydeos::constants::kEolNotificationURL)));
+
+  html_source->AddString("fydeosLicenseWebUrl", fydeos::switches::GetFydeOSLicenseWebUrl());
 
   html_source->AddString("eolIncentiveOfferTitle",
                          l10n_util::GetStringUTF16(
@@ -472,14 +587,84 @@ void AboutSection::AddLoadTimeData(content::WebUIDataSource* html_source) {
                          base::UTF8ToUTF16(safetyInfoLink));
 #endif
 
-  crostini_subsection_.AddLoadTimeData(html_source);
+  html_source->AddString(
+      "aboutFydeOsProductTitleWithLink",
+      l10n_util::GetStringFUTF16(IDS_VERSION_UI_FYDEOS_PRODUCT_TITLE_WITH_LINK,
+#if BUILDFLAG(IS_OPENFYDE)
+                                base::UTF8ToUTF16(fydeos::constants::kOpenFydeHomePageUrl)));
+#else
+                                base::UTF8ToUTF16(fydeos::constants::kFydeOSHomePageUrl)));
+#endif
+  html_source->AddString("aboutFydeOsProductCopyright",
+                         base::i18n::MessageFormatter::FormatWithNumberedArgs(
+                            l10n_util::GetStringUTF16(IDS_SETTINGS_FYDEOS_PRODUCT_COPYRIGHT),
+                            base::Time::Now()));
+#if !BUILDFLAG(IS_OPENFYDE)
+  html_source->AddString(
+      "aboutFydeOsProductTos",
+      l10n_util::GetStringFUTF16(IDS_VERSION_UI_FYDEOS_PRODUCT_TOS,
+                                 base::UTF8ToUTF16(fydeos::constants::kPrivacyURLPath),
+                                 base::UTF8ToUTF16(fydeos::constants::kEulaURLPath))),
+#endif
+
+#if BUILDFLAG(IS_OPENFYDE)
+  html_source->AddString(
+      "aboutFydeOsOpenFydeLicenseDesc",
+      l10n_util::GetStringUTF16(IDS_VERSION_UI_FYDEOS_OPENFYDE_LICENSE_DESC));
+#else
+  html_source->AddString(
+      "aboutFydeOsOpenFydeLicenseDesc",
+      l10n_util::GetStringFUTF16(IDS_VERSION_UI_FYDEOS_OPENFYDE_LICENSE_DESC,
+                                base::UTF8ToUTF16(fydeos::constants::kOpenFydeHomePageUrl)));
+#endif
+  html_source->AddString(
+      "aboutFydeOsOpenFydeProductLicense",
+      l10n_util::GetStringFUTF16(IDS_VERSION_UI_FYDEOS_OPENFYDE_PRODUCT_LICENSE,
+                                 chrome::kChromiumProjectURL));
+  html_source->AddString(
+      "aboutFydeOsProductAndChromiumLicense",
+      l10n_util::GetStringFUTF16(IDS_VERSION_UI_FYDEOS_PRODUCT_CHROMIUM_LICENSE,
+                                chrome::kChromeUICreditsURL16,
+                                ash::kChromeUIOSCreditsURL16));
+
+#if BUILDFLAG(FYDEOS_DEVICE)
+  html_source->AddString(
+      "aboutFydeOsDeviceProductCopyrightInfo",
+                         base::i18n::MessageFormatter::FormatWithNumberedArgs(
+                         l10n_util::GetStringUTF16(IDS_VERSION_UI_FYDEOS_DEVICE_PRODUCT_COPYRIGHT_INFO),
+                            base::Time::Now()));
+  html_source->AddString(
+      "aboutFydeOsDeviceProductRegulatoryInfo",
+      l10n_util::GetStringUTF16(IDS_VERSION_UI_FYDEOS_DEVICE_PRODUCT_REGULATORY_INFO));
+#if !BUILDFLAG(USE_FYDEOS_COM)
+  html_source->AddString(
+      "aboutFydeOsDeviceProductCopyrightInfoExtra",
+      l10n_util::GetStringUTF16(IDS_VERSION_UI_FYDEOS_DEVICE_PRODUCT_COPYRIGHT_INFO_EXTRA));
+#endif
+  html_source->AddString(
+      "aboutFydeOsDeviceProductSerialNumberLabel",
+      l10n_util::GetStringUTF16(IDS_VERSION_UI_FYDEOS_DEVICE_PRODUCT_SERIAL_NUMBER_LABEL));
+  html_source->AddString(
+      "aboutFydeOsDeviceProductWarrantyUrlTitle",
+      l10n_util::GetStringUTF16(IDS_VERSION_UI_FYDEOS_DEVICE_PRODUCT_WARRANTY_URL_TITLE));
+
+
+  auto provider = ::ash::system::StatisticsProvider::GetInstance();
+  if (provider) {
+    auto machine_id = provider->GetMachineID();
+    html_source->AddString("fydeosDeviceSerialNumber", base::UTF8ToUTF16(machine_id.value_or("")));
+  }
+  html_source->AddString("fydeosProductWarrentyUrl", fydeos::switches::GetFydeOSProductWarrantyUrl());
+#endif
+
+  // crostini_subsection_.AddLoadTimeData(html_source);
 }
 
 void AboutSection::AddHandlers(content::WebUI* web_ui) {
   web_ui->AddMessageHandler(
       std::make_unique<::settings::AboutHandler>(profile()));
 
-  crostini_subsection_.AddHandlers(web_ui);
+  // crostini_subsection_.AddHandlers(web_ui);
 }
 
 int AboutSection::GetSectionNameMessageId() const {
@@ -524,7 +709,7 @@ void AboutSection::RegisterHierarchy(HierarchyGenerator* generator) const {
   generator->RegisterNestedSetting(mojom::Setting::kCopyDetailedBuildInfo,
                                    mojom::Subpage::kDetailedBuildInfo);
 
-  crostini_subsection_.RegisterHierarchy(generator);
+  // crostini_subsection_.RegisterHierarchy(generator);
 }
 
 bool AboutSection::ShouldShowAUToggle(user_manager::User* active_user) {

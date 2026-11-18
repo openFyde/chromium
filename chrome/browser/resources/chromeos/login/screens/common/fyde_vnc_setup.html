@@ -1,0 +1,52 @@
+<!-- Copyright 2026 The FydeOS Authors. All rights reserved. -->
+
+<style include="oobe-dialog-host-styles">
+  /* Large action buttons, stacked one per line, centered in the right
+     (content) column. */
+  #vncButtons {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+  }
+  #vncButtons oobe-text-button {
+    --oobe-button-height: 52px;
+    --oobe-button-font-size: 16px;
+  }
+  /* Slotted label lives in this element's light DOM, so its width drives the
+     (shadow-DOM) cr-button width — giving both buttons the same larger size. */
+  #vncButtons .vnc-btn-label {
+    box-sizing: border-box;
+    min-width: 280px;
+    padding: 0 8px;
+    text-align: center;
+  }
+</style>
+<oobe-adaptive-dialog id="vncSetupDialog" role="dialog"
+    aria-label$="[[i18nDynamic(locale, 'fydeosVncOobeTitle')]]">
+  <iron-icon slot="icon" icon="oobe-32:enterprise"></iron-icon>
+  <h1 slot="title">
+    [[i18nDynamic(locale, 'fydeosVncOobeTitle')]]
+  </h1>
+  <div slot="subtitle">
+    [[i18nDynamic(locale, 'fydeosVncOobeSubtitle')]]
+  </div>
+  <div slot="content" class="flex layout vertical center center-justified">
+    <div id="vncButtons">
+      <oobe-text-button id="enableButton" inverse class="focus-on-show"
+          on-click="onEnableClicked_"
+          label-for-aria$="[[i18nDynamic(locale, 'fydeosVncOobeEnableButton')]]">
+        <div slot="text" class="vnc-btn-label">
+          [[i18nDynamic(locale, 'fydeosVncOobeEnableButton')]]
+        </div>
+      </oobe-text-button>
+      <oobe-text-button id="disableButton" border
+          on-click="onDisableClicked_"
+          label-for-aria$="[[i18nDynamic(locale, 'fydeosVncOobeDisableButton')]]">
+        <div slot="text" class="vnc-btn-label">
+          [[i18nDynamic(locale, 'fydeosVncOobeDisableButton')]]
+        </div>
+      </oobe-text-button>
+    </div>
+  </div>
+</oobe-adaptive-dialog>

@@ -39,6 +39,7 @@ Disk::Disk(const DiskInfo& disk_info,
       is_read_only_hardware_(disk_info.is_read_only()),
       has_media_(disk_info.has_media()),
       on_boot_device_(disk_info.on_boot_device()),
+      is_dual_boot_host_disk_(disk_info.is_dual_boot_host_disk()),
       on_removable_device_(disk_info.on_removable_device()),
       is_hidden_(disk_info.is_hidden()),
       is_auto_mountable_(disk_info.is_auto_mountable()),
@@ -165,6 +166,12 @@ Disk::Builder& Disk::Builder::SetHasMedia(bool has_media) {
 
 Disk::Builder& Disk::Builder::SetOnBootDevice(bool on_boot_device) {
   disk_->on_boot_device_ = on_boot_device;
+  return *this;
+}
+
+Disk::Builder& Disk::Builder::SetIsDualBootHostDisk(
+    bool is_dual_boot_host_disk) {
+  disk_->is_dual_boot_host_disk_ = is_dual_boot_host_disk;
   return *this;
 }
 

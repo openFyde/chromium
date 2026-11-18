@@ -473,12 +473,15 @@
 #include "ash/constants/ash_switches.h"
 #include "ash/public/cpp/tablet_mode.h"
 #include "ash/webui/camera_app_ui/url_constants.h"
+#include "ash/webui/fyde_assistant_app_ui/url_constants.h"
 #include "ash/webui/help_app_ui/url_constants.h"
 #include "ash/webui/media_app_ui/url_constants.h"
 #include "ash/webui/print_management/url_constants.h"
 #include "ash/webui/recorder_app_ui/url_constants.h"
 #include "ash/webui/scanning/url_constants.h"
 #include "ash/webui/shortcut_customization_ui/url_constants.h"
+#include "ash/webui/text_editor_ui/url_constants.h"
+#include "ash/webui/usb_imager_ui/url_constants.h"
 #include "chrome/app/chrome_crash_reporter_client.h"
 #include "chrome/browser/ash/arc/fileapi/arc_content_file_system_backend_delegate.h"
 #include "chrome/browser/ash/arc/fileapi/arc_documents_provider_backend_delegate.h"
@@ -6479,6 +6482,18 @@ bool IsSystemFeatureURLDisabled(const GURL& url) {
 
   if (url.DomainIs(ash::kChromeUIRecorderAppHost)) {
     return IsSystemFeatureDisabled(policy::SystemFeature::kRecorder);
+  }
+
+  if (url.DomainIs(ash::kChromeUIFydeAssistantAppHost)) {
+    return IsSystemFeatureDisabled(policy::SystemFeature::kFydeAssistant);
+  }
+
+  if (url.DomainIs(ash::kChromeUITextEditorAppHost)) {
+    return IsSystemFeatureDisabled(policy::SystemFeature::kFydeWriter);
+  }
+
+  if (url.DomainIs(ash::kChromeUIUsbImagerHost)) {
+    return IsSystemFeatureDisabled(policy::SystemFeature::kFydeImager);
   }
 
   return false;

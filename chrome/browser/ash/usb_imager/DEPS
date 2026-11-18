@@ -1,0 +1,5 @@
+include_rules = [
+  "+ash/webui/usb_imager_ui/mojom",
+  "+chromeos/ash/components/dbus/image_burner",
+  "+chromeos/ash/components/disks",
+]

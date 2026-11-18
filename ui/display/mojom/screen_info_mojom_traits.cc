@@ -30,6 +30,7 @@ bool StructTraits<display::mojom::ScreenInfoDataView, display::ScreenInfo>::
   out->is_internal = data.is_internal();
   out->display_frequency = data.display_frequency();
   out->display_id = data.display_id();
+  out->edid_display_id = data.edid_display_id();
   return true;
 }
 

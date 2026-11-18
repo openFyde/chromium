@@ -20,6 +20,8 @@ static_library("search") {
     "app_service_app_result.h",
     "app_zero_state_provider.cc",
     "app_zero_state_provider.h",
+    "ask_fydeos_ai_provider.cc",
+    "ask_fydeos_ai_provider.h",
     "burn_in_controller.cc",
     "burn_in_controller.h",
     "chrome_search_result.cc",
@@ -78,6 +80,7 @@ static_library("search") {
 
   deps = [
     "//ash/app_list/vector_icons",
+    "//ash/webui/fyde_assistant_app_ui/resources:resources",
     "//ash/webui/help_app_ui",
     "//ash/webui/personalization_app",
     "//ash/webui/shortcut_customization_ui",
@@ -85,6 +88,7 @@ static_library("search") {
     "//chrome/browser/ash/app_list/search/util",
     "//chrome/browser/ash/arc:arc_util",
     "//chrome/browser/ash/drive",
+    "//chrome/browser/ash/fydeos_ai",
     "//chrome/browser/ash/release_notes",
     "//chrome/browser/profiles:profile",
     "//chrome/browser/sync:factories",

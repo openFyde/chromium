@@ -57,6 +57,15 @@ namespace video_conference {
 class VideoConferenceManagerClientImpl;
 }  // namespace video_conference
 
+// Forward declaration must live OUTSIDE `namespace ash {}` so it doesn't
+// create an `ash::fydeos` namespace that would shadow `::fydeos::*`
+// references made by other Ash headers (e.g., wizard_controller.h's
+// fydeos::QwantChecker, firmware_update_manager.h's
+// fydeos::ash::ShellState).
+namespace fydeos::vnc {
+class VncPrefBridge;
+}  // namespace fydeos::vnc
+
 namespace ash {
 
 class AccessibilityEventRewriterDelegateImpl;
@@ -176,6 +185,8 @@ class ChromeBrowserMainPartsAsh : public ChromeBrowserMainPartsLinux {
   std::unique_ptr<chromeos::default_app_order::ExternalLoader>
       app_order_loader_;
   std::unique_ptr<NetworkPrefStateObserver> network_pref_state_observer_;
+  // Bridges the fydeos.vnc.enabled pref to the daemon.
+  std::unique_ptr<::fydeos::vnc::VncPrefBridge> vnc_pref_bridge_;
   std::unique_ptr<BluetoothPrefStateObserver> bluetooth_pref_state_observer_;
   std::unique_ptr<BluetoothLogController> bluetooth_log_controller_;
   std::unique_ptr<IdleActionWarningObserver> idle_action_warning_observer_;

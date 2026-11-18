@@ -56,6 +56,7 @@
 #include "ui/base/ui_base_features.h"
 #include "ui/message_center/public/cpp/notification.h"
 #include "ui/message_center/public/cpp/notification_delegate.h"
+#include "fydeos/switches/account/toggle/account_type_toggle.h"
 
 namespace ash {
 namespace {
@@ -213,6 +214,7 @@ SigninErrorNotifier::SigninErrorNotifier(PrefService* local_state,
   error_controller_->AddObserver(this);
   const AccountId account_id =
       multi_user_util::GetAccountIdFromProfile(profile_);
+  fydeos::switches::ToggleFydeAccountFlagByAccountId(account_id);
   if (token_handle_store_->HasToken(account_id) &&
       !token_handle_store_->IsRecentlyChecked(account_id)) {
     token_handle_store_->IsReauthRequired(

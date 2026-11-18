@@ -9,6 +9,9 @@
 
 #include "base/files/scoped_file.h"
 #include "base/functional/bind.h"
+#include "base/no_destructor.h"
+#include "chrome/browser/ash/fydeos/vnc/fydeos_vnc_service.h"
+#include "chrome/browser/ash/fydeos/vnc/public/mojom/fydeos_vnc.mojom.h"
 #include "chrome/browser/ash/net/rollback_network_config/rollback_network_config_service.h"
 #include "chromeos/ash/services/rollback_network_config/public/mojom/rollback_network_config.mojom.h"
 #include "dbus/bus.h"
@@ -43,6 +46,15 @@ void MojoConnectionServiceProvider::Start(
                           weak_ptr_factory_.GetWeakPtr()),
       base::BindOnce(&MojoConnectionServiceProvider::OnExported,
                      weak_ptr_factory_.GetWeakPtr()));
+
+  exported_object_->ExportMethod(
+      ::mojo_connection_service::kMojoConnectionServiceInterface,
+      ::mojo_connection_service::kBootstrapMojoConnectionForFydeosVncMethod,
+      base::BindRepeating(
+          &MojoConnectionServiceProvider::BootstrapMojoConnectionForFydeosVnc,
+          weak_ptr_factory_.GetWeakPtr()),
+      base::BindOnce(&MojoConnectionServiceProvider::OnExported,
+                     weak_ptr_factory_.GetWeakPtr()));
 }
 
 void MojoConnectionServiceProvider::OnExported(
@@ -66,6 +78,24 @@ void MojoConnectionServiceProvider::
   rollback_network_config::BindToInProcessInstance(
       mojo::PendingReceiver<
           rollback_network_config::mojom::RollbackNetworkConfig>(
+          std::move(pipe)));
+
+  SendResponse(std::move(platform_channel), method_call,
+               std::move(response_sender));
+}
+
+void MojoConnectionServiceProvider::BootstrapMojoConnectionForFydeosVnc(
+    dbus::MethodCall* method_call,
+    dbus::ExportedObject::ResponseSender response_sender) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+
+  mojo::PlatformChannel platform_channel;
+  mojo::ScopedMessagePipeHandle pipe;
+  SendInvitation(&platform_channel, &pipe);
+
+  // Owns itself; lives until the daemon-side Remote disconnects.
+  new ::fydeos::vnc::FydeosVncServiceImpl(
+      mojo::PendingReceiver<::fydeos::vnc::mojom::FydeosVncService>(
           std::move(pipe)));
 
   SendResponse(std::move(platform_channel), method_call,

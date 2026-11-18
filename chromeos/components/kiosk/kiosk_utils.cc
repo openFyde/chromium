@@ -28,4 +28,9 @@ bool IsIwaKioskSession() {
          user_manager::UserManager::Get()->IsLoggedInAsKioskIWA();
 }
 
+bool IsArcvmKioskSession() {
+  return user_manager::UserManager::IsInitialized() &&
+         user_manager::UserManager::Get()->IsLoggedInAsKioskArcvmApp();
+}
+
 }  // namespace chromeos

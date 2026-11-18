@@ -1,0 +1,53 @@
+import("//build/config/chromeos/ui_mode.gni")
+import("//ui/webui/resources/tools/build_webui.gni")
+
+assert(is_chromeos)
+
+build_webui("build") {
+  static_files = [
+    "app_icon_192.png",
+    "index.html",
+  ]
+  ts_files = [
+    "js/confirm_dialog.html.ts",
+    "js/confirm_dialog.ts",
+    "js/device_card.html.ts",
+    "js/device_card.ts",
+    "js/flash_card.html.ts",
+    "js/flash_card.ts",
+    "js/flash_progress.html.ts",
+    "js/flash_progress.ts",
+    "js/format.ts",
+    "js/i18n.ts",
+    "js/icons.ts",
+    "js/image_card.html.ts",
+    "js/image_card.ts",
+    "js/mojo_interface_provider.ts",
+    "js/step_row.html.ts",
+    "js/step_row.ts",
+    "js/usb_imager_app.html.ts",
+    "js/usb_imager_app.ts",
+    "js/wizard_state.ts",
+  ]
+
+  mojo_files = [ "$root_gen_dir/ash/webui/usb_imager_ui/mojom/usb_imager.mojom-webui.ts" ]
+
+  mojo_files_deps = [ "//ash/webui/usb_imager_ui/mojom:mojom_ts__generator" ]
+
+  # Place generated mojom file in js/ so it can be imported as './usb_imager.mojom-webui.js'
+  # from other ts files in resources/js/.
+  mojo_base_path = "js"
+
+  ts_composite = true
+  ts_deps = [
+    "//ash/webui/common/resources:build_ts",
+    "//third_party/cros-components:cros_components_ts",
+    "//third_party/lit/v3_0:build_ts",
+    "//ui/webui/resources/cr_components/color_change_listener:build_ts",
+    "//ui/webui/resources/mojo:build_ts",
+  ]
+
+  webui_context_type = "trusted"
+  grd_prefix = "ash_usb_imager"
+  grit_output_dir = "$root_gen_dir/ash/webui"
+}

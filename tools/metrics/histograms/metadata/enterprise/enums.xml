@@ -2968,6 +2968,13 @@ chromium-metrics-reviews@google.com.
   <int value="6" label="Canvas"/>
   <int value="7" label="[Deprecated] Google News"/>
   <int value="8" label="Explore"/>
+  <int value="100" label="FydeOS AI"/>
+  <int value="101" label="FydeOS Remote Desktop"/>
+  <int value="102" label="FydeOS Notes"/>
+  <int value="103" label="FydeOS App Store"/>
+  <int value="104" label="FydeOS Community"/>
+  <int value="105" label="FydeOS Writer"/>
+  <int value="106" label="FydeOS Imager"/>
 </enum>
 
 <enum name="WindowsProfileType">

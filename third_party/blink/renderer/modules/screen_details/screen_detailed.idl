@@ -30,6 +30,9 @@
   // A user-friendly label for the screen, determined by the user agent and OS.
   [Measure] readonly attribute DOMString label;
 
+  // The EDID-based display ID, uniquely identifying a display by its EDID data.
+  [Measure] readonly attribute DOMString displayId;
+
   // The HDR headroom of the screen. This is the base 2 log of the ratio of peak
   // luminance to HDR reference white luminance.
   [RuntimeEnabled=ScreenDetailedHdrHeadroom] readonly attribute float hdrHeadroom;

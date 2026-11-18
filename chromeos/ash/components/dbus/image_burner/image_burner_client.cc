@@ -20,6 +20,13 @@ namespace ash {
 
 namespace {
 
+// The image-burner daemon's cancel method. Defined here rather than in
+// system_api's service_constants.h because CancelBurn is a FydeOS addition to
+// the daemon (see image-burner-cancel-burn.patch) and cros_system_api is a
+// mirrored repo; move this to imageburn::kCancelBurn if the method ever lands
+// upstream.
+constexpr char kCancelBurnMethod[] = "CancelBurn";
+
 // NOTE: This does not use the typical pattern of a single `g_instance` variable
 // due to test utilities shared between unit_tests and browser_tests, which have
 // different initialization patterns. It's simplest to allow a test-only
@@ -48,6 +55,16 @@ class ImageBurnerClientImpl : public ImageBurnerClient {
     writer.AppendString(to_path);
     proxy_->CallMethod(&method_call, dbus::ObjectProxy::TIMEOUT_USE_DEFAULT,
                        base::BindOnce(&ImageBurnerClientImpl::OnBurnImage,
+                                      weak_ptr_factory_.GetWeakPtr(),
+                                      std::move(error_callback)));
+  }
+
+  // ImageBurnerClient override.
+  void CancelBurn(ErrorCallback error_callback) override {
+    dbus::MethodCall method_call(imageburn::kImageBurnServiceInterface,
+                                 kCancelBurnMethod);
+    proxy_->CallMethod(&method_call, dbus::ObjectProxy::TIMEOUT_USE_DEFAULT,
+                       base::BindOnce(&ImageBurnerClientImpl::OnCancelBurn,
                                       weak_ptr_factory_.GetWeakPtr(),
                                       std::move(error_callback)));
   }
@@ -91,6 +108,15 @@ class ImageBurnerClientImpl : public ImageBurnerClient {
     if (!response) {
       std::move(error_callback).Run();
       return;
+    }
+  }
+
+  // Called when a response for CancelBurn is received. A failure here means the
+  // daemon rejected the request (typically: no burn in progress), so the burn
+  // keeps running and the caller must not assume the device is idle.
+  void OnCancelBurn(ErrorCallback error_callback, dbus::Response* response) {
+    if (!response) {
+      std::move(error_callback).Run();
     }
   }
 

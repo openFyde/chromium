@@ -146,6 +146,15 @@
               external
               deep-link-focus-id$="[[Setting.kManageAndroidPreferences]]">
           </cr-link-row>
+          <template is="dom-if" if="[[isArcVmManageUsbAvailable_]]" restamp>
+            <cr-link-row id="arcvmManageUsbDevicesRow" class="settings-box"
+                start-icon="os-settings:connected-devices"
+                label="$i18n{guestOsSharedUsbDevicesLabel}"
+                sub-label="$i18n{guestOsSharedUsbDevicesDescription}"
+                on-click="onArcvmManageUsbDevicesClick_"
+                role-description="$i18n{subpageArrowRoleDescription}">
+            </cr-link-row>
+          </template>
         </template>
       </template>
       <template is="dom-if" if="[[showManageIsolatedWebAppsRow_]]">
